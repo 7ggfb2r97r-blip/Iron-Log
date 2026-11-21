@@ -410,53 +410,6 @@ const ArrowLeft = (p) => /* @__PURE__ */ React.createElement(IconBase, { ...p },
 const Dumbbell = (p) => /* @__PURE__ */ React.createElement(IconBase, { ...p }, /* @__PURE__ */ React.createElement("path", { d: "M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10" }));
 const Pencil = (p) => /* @__PURE__ */ React.createElement(IconBase, { ...p }, /* @__PURE__ */ React.createElement("path", { d: "M3 21l4-1 12-12-3-3L4 17l-1 4z" }), /* @__PURE__ */ React.createElement("path", { d: "M14 4l3 3" }));
 const Clock = (p) => /* @__PURE__ */ React.createElement(IconBase, { ...p }, /* @__PURE__ */ React.createElement("circle", { cx: "12", cy: "12", r: "9" }), /* @__PURE__ */ React.createElement("path", { d: "M12 7v5l3 3" }));
-function SimpleLineChart({ data, prValue, color, height = 220 }) {
-  if (!data || data.length === 0) return null;
-  const width = 400;
-  const pad = { top: 16, right: 16, bottom: 24, left: 34 };
-  const values = data.map((d) => d.weight);
-  const maxV = Math.max(...values, 1);
-  const minV = Math.min(0, Math.min(...values));
-  const range = maxV - minV || 1;
-  const innerW = width - pad.left - pad.right;
-  const innerH = height - pad.top - pad.bottom;
-  const xStep = data.length > 1 ? innerW / (data.length - 1) : 0;
-  const xScale = (i) => pad.left + i * xStep;
-  const yScale = (v) => pad.top + innerH - (v - minV) / range * innerH;
-  const linePts = data.map((d, i) => `${xScale(i)},${yScale(d.weight)}`).join(" ");
-  const areaPts = `${pad.left},${pad.top + innerH} ${linePts} ${xScale(data.length - 1)},${pad.top + innerH}`;
-  const yTicks = [0, 0.5, 1].map((f) => Math.round(minV + f * range));
-  const labelEvery = Math.max(1, Math.ceil(data.length / 6));
-  return /* @__PURE__ */ React.createElement("svg", { viewBox: `0 0 ${width} ${height}`, style: { width: "100%", height, display: "block" } }, /* @__PURE__ */ React.createElement("defs", null, /* @__PURE__ */ React.createElement("linearGradient", { id: "weightFill", x1: "0", y1: "0", x2: "0", y2: "1" }, /* @__PURE__ */ React.createElement("stop", { offset: "0%", stopColor: color, stopOpacity: "0.32" }), /* @__PURE__ */ React.createElement("stop", { offset: "100%", stopColor: color, stopOpacity: "0" }))), [0, 0.5, 1].map((f, i) => /* @__PURE__ */ React.createElement(
-    "line",
-    {
-      key: i,
-      x1: pad.left,
-      x2: width - pad.right,
-      y1: pad.top + f * innerH,
-      y2: pad.top + f * innerH,
-      stroke: "#2E323B",
-      strokeDasharray: "3 3",
-      strokeWidth: "1"
-    }
-  )), yTicks.map((t, i) => /* @__PURE__ */ React.createElement(
-    "text",
-    {
-      key: i,
-      x: pad.left - 6,
-      y: pad.top + (1 - i * 0.5) * innerH + 3,
-      fontSize: "9",
-      textAnchor: "end",
-      fill: "#5C6270",
-      fontFamily: "monospace"
-    },
-    t
-  )), /* @__PURE__ */ React.createElement("polygon", { points: areaPts, fill: "url(#weightFill)" }), /* @__PURE__ */ React.createElement("polyline", { points: linePts, fill: "none", stroke: color, strokeWidth: "2.5", strokeLinecap: "round", strokeLinejoin: "round" }), data.map((d, i) => {
-    const isPR = prValue > 0 && d.weight === prValue;
-    const cx = xScale(i), cy = yScale(d.weight);
-    return /* @__PURE__ */ React.createElement("g", { key: i }, isPR && /* @__PURE__ */ React.createElement("circle", { cx, cy, r: "9", fill: color, opacity: "0.18" }), /* @__PURE__ */ React.createElement("circle", { cx, cy, r: isPR ? 5.5 : 3.5, fill: color, stroke: isPR ? "#121316" : "none", strokeWidth: isPR ? 2 : 0 }), /* @__PURE__ */ React.createElement("title", null, d.label, ": ", d.weight, "kg"));
-  }), data.map((d, i) => (i % labelEvery === 0 || i === data.length - 1) && /* @__PURE__ */ React.createElement("text", { key: "l" + i, x: xScale(i), y: height - 6, fontSize: "9", textAnchor: "middle", fill: "#5C6270", fontFamily: "monospace" }, d.label)));
-}
 const { useState, useEffect, useMemo, useRef } = React;
 const C = {
   bg: "#121316",
@@ -509,15 +462,18 @@ const GROUP_COLOR = {
 const EXERCISES = [
   { id: "n1", name: "Bulgarian Split Squats", group: "Beine" },
   { id: "n2", name: "Jefferson Curls", group: "R\xFCcken" },
-  { id: "n3", name: "Deadstop Row Multipresse", group: "R\xFCcken" },
-  { id: "n4", name: "SZ Curls", group: "Arme" },
+  { id: "n3", name: "Deadstop Row", group: "R\xFCcken" },
+  { id: "n4", name: "Curls", group: "Arme" },
   { id: "n5", name: "Butterfly", group: "Brust" },
   { id: "n6", name: "Triceps Pushdown", group: "Arme" },
   { id: "n7", name: "Lateral Raise Maschine", group: "Schultern" },
   { id: "n8", name: "Assisted Pull Ups", group: "R\xFCcken", assisted: true },
   { id: "n9", name: "Chestpress", group: "Brust" },
   { id: "n10", name: "Calve Raises", group: "Beine" },
-  { id: "n11", name: "RDL", group: "Beine" }
+  { id: "n11", name: "Romanian Deadlift", group: "Beine" },
+  // 21.11.2026: neu (Assisted Dips ersetzt Butterfly, Landmine Press ersetzt Lateral Raise Maschine in Plan A). Butterfly (n5) und Lateral Raise Maschine (n7) bleiben im Katalog, damit der Verlauf lesbar bleibt.
+  { id: "n12", name: "Assisted Dips", group: "Brust", assisted: true },
+  { id: "n13", name: "Landmine Press", group: "Schultern" }
 ];
 const MIGRATION_KEY = "migration-2026-10-01-plans";
 const exRef = (id, targetSets) => {
@@ -600,16 +556,6 @@ const getLastEntry = (sessions, exerciseId) => {
   return null;
 };
 const roundToHalf = (n) => Math.round(n * 2) / 2;
-const getWeightSuggestion = (lastEntry) => {
-  if (!lastEntry || !lastEntry.sets || lastEntry.sets.length === 0) return null;
-  const firstSet = lastEntry.sets[0];
-  const qualifies = Number(firstSet.reps) >= 7 && Number(firstSet.weight) > 0 && firstSet.rir !== "" && firstSet.rir != null && Number(firstSet.rir) === 0;
-  if (!qualifies) return null;
-  const baseWeight = Number(firstSet.weight);
-  let suggested = roundToHalf(baseWeight * 1.025);
-  if (suggested <= baseWeight) suggested = baseWeight + 0.5;
-  return { from: baseWeight, to: suggested };
-};
 const fmtDuration = (totalSeconds) => {
   const h = Math.floor(totalSeconds / 3600);
   const m = Math.floor(totalSeconds % 3600 / 60);
@@ -863,7 +809,6 @@ function App() {
   const restEndRef = useRef(null);
   const restIntervalRef = useRef(null);
   const [expandedSessionId, setExpandedSessionId] = useState(null);
-  const [progressExerciseId, setProgressExerciseId] = useState(null);
   useEffect(() => {
     (async () => {
       try {
@@ -892,6 +837,30 @@ function App() {
             loadedPlans = next;
           } catch (err) {
             console.error("Plan-Umstellung fehlgeschlagen", err);
+          }
+        }
+        const PLAN2_KEY = "migration-2026-11-21-plaene-v2";
+        let migrated2 = false;
+        try { await window.storage.get(PLAN2_KEY, false); migrated2 = true; } catch (e) { migrated2 = false; }
+        if (!migrated2) {
+          try {
+            // Einmalig (21.11.2026): Plan A und Plan B bekommen die neue Uebungsliste mit je 2 Saetzen pro Uebung. Trainingsverlauf bleibt. Sicherung der Plaene vor der Umstellung wird angelegt.
+            const planAEx2 = ["n1", "n2", "n3", "n4", "n12", "n6", "n13"];
+            const planBEx2 = ["n8", "n9", "n10", "n11", "n2", "n4", "n6"];
+            const isPlan2 = (pl, letter) => new RegExp("(^|\\s)" + letter + "$", "i").test((pl.name || "").trim());
+            let next2 = loadedPlans.map((pl) => {
+              if (isPlan2(pl, "A")) return { ...pl, exercises: planAEx2.map((id) => exRef(id, 2)) };
+              if (isPlan2(pl, "B")) return { ...pl, exercises: planBEx2.map((id) => exRef(id, 2)) };
+              return pl;
+            });
+            if (!next2.some((pl) => isPlan2(pl, "A"))) next2 = [...next2, { id: uid(), name: "Plan A", exercises: planAEx2.map((id) => exRef(id, 2)) }];
+            if (!next2.some((pl) => isPlan2(pl, "B"))) next2 = [...next2, { id: uid(), name: "Plan B", exercises: planBEx2.map((id) => exRef(id, 2)) }];
+            await window.storage.set("workout-plans-backup-2026-11-21", JSON.stringify(loadedPlans), false);
+            await window.storage.set(PLANS_KEY, JSON.stringify(next2), false);
+            await window.storage.set(PLAN2_KEY, new Date().toISOString(), false);
+            loadedPlans = next2;
+          } catch (err) {
+            console.error("Plan-Umstellung 21.11. fehlgeschlagen", err);
           }
         }
         setPlans(loadedPlans);
@@ -1011,26 +980,6 @@ function App() {
     () => [...sessions].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 3),
     [sessions]
   );
-  const progressExerciseOptions = useMemo(() => {
-    const map = /* @__PURE__ */ new Map();
-    sessions.forEach((s) => s.entries.forEach((e) => {
-      if (!map.has(e.exerciseId)) map.set(e.exerciseId, e.name);
-    }));
-    return Array.from(map, ([id, name]) => ({ id, name }));
-  }, [sessions]);
-  useEffect(() => {
-    if (!progressExerciseId && progressExerciseOptions.length) setProgressExerciseId(progressExerciseOptions[0].id);
-  }, [progressExerciseOptions, progressExerciseId]);
-  const progressData = useMemo(() => {
-    if (!progressExerciseId) return [];
-    return sessions.filter((s) => s.entries.some((e) => e.exerciseId === progressExerciseId)).map((s) => {
-      const entry = s.entries.find((e) => e.exerciseId === progressExerciseId);
-      const doneWeights = entry.sets.filter((st) => st.done && Number(st.weight) > 0).map((st) => Number(st.weight));
-      const max = doneWeights.length ? Math.max(...doneWeights) : 0;
-      return { date: s.date, label: fmtDate(s.date), weight: max };
-    }).sort((a, b) => new Date(a.date) - new Date(b.date));
-  }, [sessions, progressExerciseId]);
-  const progressPR = progressData.length ? Math.max(...progressData.map((d) => d.weight)) : 0;
   const openNewPlan = () => {
     setEditingPlan({ id: null, name: "", exercises: [] });
     setEditorFilter("Alle");
@@ -1083,10 +1032,9 @@ function App() {
           name: ex.name,
           group: ex.group,
           assisted: !!ex.assisted,
-          sets: Array.from({ length: ex.targetSets || 1 }, () => ({ weight: "", reps: "", rir: "", done: false })),
+          sets: Array.from({ length: ex.targetSets || 1 }, () => ({ weight: "", reps: "", done: false })),
           lastSets: last ? last.sets : null,
-          lastDate: last ? last.date : null,
-          suggestion: getWeightSuggestion(last)
+          lastDate: last ? last.date : null
         };
       })
     });
@@ -1104,7 +1052,7 @@ function App() {
   };
   const addSet = (eIdx) => {
     setActiveSession((s) => {
-      const entries = s.entries.map((e, i) => i === eIdx ? { ...e, sets: [...e.sets, { weight: "", reps: "", rir: "", done: false }] } : e);
+      const entries = s.entries.map((e, i) => i === eIdx ? { ...e, sets: [...e.sets, { weight: "", reps: "", done: false }] } : e);
       return { ...s, entries };
     });
   };
@@ -1142,7 +1090,7 @@ function App() {
     setElapsedSeconds(0);
     setView("home");
   };
-  const showNav = ["home", "plans", "history", "progress"].includes(view);
+  const showNav = ["home", "plans", "history"].includes(view);
   return /* @__PURE__ */ React.createElement("div", { style: {
     background: C.bg,
     minHeight: 640,
@@ -1245,16 +1193,7 @@ function App() {
     fontFamily: F.body,
     fontWeight: 700,
     fontSize: 13.5
-  } }, "Plan speichern"))), view === "workout" && activeSession && /* @__PURE__ */ React.createElement("div", { style: { padding: "20px 18px 110px", maxHeight: 640, overflowY: "auto" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 18 } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.display, fontSize: 24, letterSpacing: 1 } }, activeSession.planName.toUpperCase()), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 5 } }, /* @__PURE__ */ React.createElement(Clock, { size: 12, color: C.accent }), /* @__PURE__ */ React.createElement("span", { style: { fontFamily: F.mono, fontSize: 13, color: C.accent, fontWeight: 600 } }, fmtDuration(elapsedSeconds)))), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowCancelConfirm(true), style: { background: C.dangerDim, border: "none", borderRadius: 9, width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center" } }, /* @__PURE__ */ React.createElement(X, { size: 16, color: C.danger }))), showCancelConfirm && /* @__PURE__ */ React.createElement("div", { style: { background: C.surface, border: `1px solid ${C.danger}`, borderRadius: 12, padding: 14, marginBottom: 16 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 13, marginBottom: 10 } }, "Workout wirklich abbrechen? Nichts wird gespeichert."), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8 } }, /* @__PURE__ */ React.createElement("button", { onClick: () => setShowCancelConfirm(false), style: { flex: 1, background: C.surfaceAlt, border: "none", borderRadius: 8, padding: "9px 0", color: C.text, fontSize: 12.5, fontWeight: 700 } }, "Weiter"), /* @__PURE__ */ React.createElement("button", { onClick: cancelWorkout, style: { flex: 1, background: C.danger, border: "none", borderRadius: 8, padding: "9px 0", color: "#fff", fontSize: 12.5, fontWeight: 700 } }, "Abbrechen"))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 14 } }, activeSession.entries.map((ex, eIdx) => /* @__PURE__ */ React.createElement(SwipeToDelete, { key: ex.exerciseId, onDelete: () => removeExerciseFromSession(eIdx) }, /* @__PURE__ */ React.createElement("div", { style: { background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, padding: "14px 14px 14px 12px", display: "flex", gap: 12 } }, /* @__PURE__ */ React.createElement(GroupBar, { group: ex.group }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8, marginBottom: 4 } }, /* @__PURE__ */ React.createElement("div", { style: { fontWeight: 700, fontSize: 14.5 } }, ex.name), ex.assisted && /* @__PURE__ */ React.createElement("span", { style: { fontSize: 9.5, fontWeight: 700, color: C.steel, background: `${C.steel}22`, borderRadius: 999, padding: "2px 7px" } }, "\u2212KG Unterst\xFCtzung")), ex.lastSets && ex.lastSets.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 5, marginBottom: 6 } }, /* @__PURE__ */ React.createElement(HistoryIcon, { size: 11, color: C.textFaint }), /* @__PURE__ */ React.createElement("span", { style: { fontSize: 10.5, color: C.textFaint } }, "Letztes Mal (", fmtDate(ex.lastDate), "): ", ex.lastSets.map((st) => `${st.weight || 0}kg\xD7${st.reps || 0}`).join(", "))), ex.suggestion && /* @__PURE__ */ React.createElement("div", { style: {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: 5,
-    marginBottom: 10,
-    background: C.accentDim,
-    border: `1px solid ${C.accentBorder}`,
-    borderRadius: 999,
-    padding: "3px 9px"
-  } }, /* @__PURE__ */ React.createElement(TrendingUp, { size: 11, color: C.accent }), /* @__PURE__ */ React.createElement("span", { style: { fontSize: 10.5, color: C.accent, fontWeight: 700 } }, "Steigerung: ", ex.suggestion.from, "kg \u2192 ", ex.suggestion.to, "kg")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 9, marginBottom: 8 } }, /* @__PURE__ */ React.createElement("span", { style: { width: 16, flexShrink: 0 } }), /* @__PURE__ */ React.createElement("span", { style: { flex: 1, fontSize: 10.5, color: C.textFaint, textAlign: "center" } }, ex.assisted ? "\u2212KG" : "KG"), /* @__PURE__ */ React.createElement("span", { style: { flex: 1, fontSize: 10.5, color: C.textFaint, textAlign: "center" } }, "WDH"), /* @__PURE__ */ React.createElement("span", { style: { width: 42, flexShrink: 0, fontSize: 9.5, color: C.textFaint, textAlign: "center" } }, "RIR"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 12, flexShrink: 0 } }, /* @__PURE__ */ React.createElement("span", { style: { width: 30 } }), /* @__PURE__ */ React.createElement("span", { style: { width: 15 } }))), ex.sets.map((st, sIdx) => {
+  } }, "Plan speichern"))), view === "workout" && activeSession && /* @__PURE__ */ React.createElement("div", { style: { padding: "20px 18px 110px", maxHeight: 640, overflowY: "auto" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 18 } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.display, fontSize: 24, letterSpacing: 1 } }, activeSession.planName.toUpperCase()), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 5 } }, /* @__PURE__ */ React.createElement(Clock, { size: 12, color: C.accent }), /* @__PURE__ */ React.createElement("span", { style: { fontFamily: F.mono, fontSize: 13, color: C.accent, fontWeight: 600 } }, fmtDuration(elapsedSeconds)))), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowCancelConfirm(true), style: { background: C.dangerDim, border: "none", borderRadius: 9, width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center" } }, /* @__PURE__ */ React.createElement(X, { size: 16, color: C.danger }))), showCancelConfirm && /* @__PURE__ */ React.createElement("div", { style: { background: C.surface, border: `1px solid ${C.danger}`, borderRadius: 12, padding: 14, marginBottom: 16 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 13, marginBottom: 10 } }, "Workout wirklich abbrechen? Nichts wird gespeichert."), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8 } }, /* @__PURE__ */ React.createElement("button", { onClick: () => setShowCancelConfirm(false), style: { flex: 1, background: C.surfaceAlt, border: "none", borderRadius: 8, padding: "9px 0", color: C.text, fontSize: 12.5, fontWeight: 700 } }, "Weiter"), /* @__PURE__ */ React.createElement("button", { onClick: cancelWorkout, style: { flex: 1, background: C.danger, border: "none", borderRadius: 8, padding: "9px 0", color: "#fff", fontSize: 12.5, fontWeight: 700 } }, "Abbrechen"))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 14 } }, activeSession.entries.map((ex, eIdx) => /* @__PURE__ */ React.createElement(SwipeToDelete, { key: ex.exerciseId, onDelete: () => removeExerciseFromSession(eIdx) }, /* @__PURE__ */ React.createElement("div", { style: { background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, padding: "14px 14px 14px 12px", display: "flex", gap: 12 } }, /* @__PURE__ */ React.createElement(GroupBar, { group: ex.group }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8, marginBottom: 4 } }, /* @__PURE__ */ React.createElement("div", { style: { fontWeight: 700, fontSize: 14.5 } }, ex.name), ex.assisted && /* @__PURE__ */ React.createElement("span", { style: { fontSize: 9.5, fontWeight: 700, color: C.steel, background: `${C.steel}22`, borderRadius: 999, padding: "2px 7px" } }, "\u2212KG Unterst\xFCtzung")), ex.lastSets && ex.lastSets.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 5, marginBottom: 6 } }, /* @__PURE__ */ React.createElement(HistoryIcon, { size: 11, color: C.textFaint }), /* @__PURE__ */ React.createElement("span", { style: { fontSize: 10.5, color: C.textFaint } }, "Letztes Mal (", fmtDate(ex.lastDate), "): ", ex.lastSets.map((st) => `${st.weight || 0}kg\xD7${st.reps || 0}`).join(", "))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 9, marginBottom: 8 } }, /* @__PURE__ */ React.createElement("span", { style: { width: 16, flexShrink: 0 } }), /* @__PURE__ */ React.createElement("span", { style: { flex: 1, fontSize: 10.5, color: C.textFaint, textAlign: "center" } }, ex.assisted ? "\u2212KG" : "KG"), /* @__PURE__ */ React.createElement("span", { style: { flex: 1, fontSize: 10.5, color: C.textFaint, textAlign: "center" } }, "WDH"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 12, flexShrink: 0 } }, /* @__PURE__ */ React.createElement("span", { style: { width: 30 } }), /* @__PURE__ */ React.createElement("span", { style: { width: 15 } }))), ex.sets.map((st, sIdx) => {
     const lastSet = ex.lastSets ? ex.lastSets[sIdx] : null;
     return /* @__PURE__ */ React.createElement("div", { key: sIdx, style: { display: "flex", alignItems: "center", gap: 9, marginBottom: 11 } }, /* @__PURE__ */ React.createElement("span", { style: { width: 16, flexShrink: 0, fontFamily: F.mono, fontSize: 11.5, color: C.textFaint, textAlign: "center" } }, sIdx + 1), /* @__PURE__ */ React.createElement("div", { style: { flex: 1 } }, ex.assisted ? /* @__PURE__ */ React.createElement("div", { style: { position: "relative" } }, /* @__PURE__ */ React.createElement("span", { style: { position: "absolute", left: 9, top: "50%", transform: "translateY(-50%)", color: C.steel, fontFamily: F.mono, fontWeight: 700, fontSize: 15, pointerEvents: "none" } }, "\u2212"), /* @__PURE__ */ React.createElement(
       "input",
@@ -1270,7 +1209,7 @@ function App() {
         placeholder: lastSet ? String(Math.abs(Number(lastSet.weight) || 0)) : "0",
         style: { width: "100%", background: C.surfaceAlt, border: `1px solid ${C.border}`, borderRadius: 9, color: C.text, fontFamily: F.mono, fontSize: 16, fontWeight: 600, textAlign: "center", padding: "9px 4px 9px 18px", outline: "none" }
       }
-    )) : /* @__PURE__ */ React.createElement(NumField, { value: st.weight, onChange: (v) => updateSet(eIdx, sIdx, "weight", v), placeholder: lastSet ? String(lastSet.weight || 0) : "0" })), /* @__PURE__ */ React.createElement("div", { style: { flex: 1 } }, /* @__PURE__ */ React.createElement(NumField, { value: st.reps, onChange: (v) => updateSet(eIdx, sIdx, "reps", v), placeholder: lastSet ? String(lastSet.reps || 0) : "0" })), /* @__PURE__ */ React.createElement("div", { style: { width: 42, flexShrink: 0 } }, /* @__PURE__ */ React.createElement(NumField, { value: st.rir, onChange: (v) => updateSet(eIdx, sIdx, "rir", v), placeholder: lastSet && lastSet.rir !== "" && lastSet.rir != null ? String(lastSet.rir) : "\u2013", compact: true })), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 12, flexShrink: 0 } }, /* @__PURE__ */ React.createElement(PlateCheck, { done: st.done, onClick: () => {
+    )) : /* @__PURE__ */ React.createElement(NumField, { value: st.weight, onChange: (v) => updateSet(eIdx, sIdx, "weight", v), placeholder: lastSet ? String(lastSet.weight || 0) : "0" })), /* @__PURE__ */ React.createElement("div", { style: { flex: 1 } }, /* @__PURE__ */ React.createElement(NumField, { value: st.reps, onChange: (v) => updateSet(eIdx, sIdx, "reps", v), placeholder: lastSet ? String(lastSet.reps || 0) : "0" })), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 12, flexShrink: 0 } }, /* @__PURE__ */ React.createElement(PlateCheck, { done: st.done, onClick: () => {
       const newDone = !st.done;
       updateSet(eIdx, sIdx, "done", newDone);
       if (newDone) startRestTimer(REST_DURATION);
@@ -1315,19 +1254,8 @@ function App() {
       border: `1px solid ${C.border}`,
       borderRadius: 999,
       padding: "3px 9px"
-    } }, st.weight || 0, "kg \xD7 ", st.reps || 0, st.rir !== "" && st.rir != null ? /* @__PURE__ */ React.createElement("span", { style: { color: C.textFaint } }, " \xB7 RIR ", st.rir) : null)))))))));
-  }))), view === "progress" && /* @__PURE__ */ React.createElement("div", { style: { padding: "22px 18px 90px" } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.display, fontSize: 26, letterSpacing: 1, marginBottom: 18 } }, "FORTSCHRITT"), progressExerciseOptions.length === 0 ? /* @__PURE__ */ React.createElement(EmptyState, { icon: TrendingUp, title: "Noch keine Daten", subtitle: "Logge Workouts, um Fortschritt pro \xDCbung zu sehen." }) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, overflowX: "auto", paddingBottom: 10, marginBottom: 16 } }, progressExerciseOptions.map((o) => /* @__PURE__ */ React.createElement(GroupChip, { key: o.id, label: o.name, active: progressExerciseId === o.id, onClick: () => setProgressExerciseId(o.id) }))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 9, marginBottom: 18 } }, /* @__PURE__ */ React.createElement(StatCard, { label: "Rekord", value: progressPR, unit: "kg", icon: Trophy }), /* @__PURE__ */ React.createElement(StatCard, { label: "Einheiten", value: progressData.length, unit: "", icon: ClipboardList })), /* @__PURE__ */ React.createElement("div", { style: { background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, padding: "16px 8px 8px", position: "relative" } }, progressPR > 0 && /* @__PURE__ */ React.createElement("div", { style: {
-    position: "absolute",
-    top: 12,
-    right: 16,
-    display: "flex",
-    alignItems: "center",
-    gap: 4,
-    background: C.accentDim,
-    border: `1px solid ${C.accentBorder}`,
-    borderRadius: 999,
-    padding: "3px 9px 3px 7px"
-  } }, /* @__PURE__ */ React.createElement(Trophy, { size: 11, color: C.accent }), /* @__PURE__ */ React.createElement("span", { style: { fontFamily: F.mono, fontSize: 11, color: C.accent, fontWeight: 700 } }, progressPR, " kg PR")), /* @__PURE__ */ React.createElement(SimpleLineChart, { data: progressData, prValue: progressPR, color: C.accent })))), toast && /* @__PURE__ */ React.createElement("div", { style: {
+    } }, st.weight || 0, "kg \xD7 ", st.reps || 0)))))))));
+  }))), toast && /* @__PURE__ */ React.createElement("div", { style: {
     position: "absolute",
     bottom: showNav ? 76 : 20,
     left: "50%",
@@ -1353,8 +1281,7 @@ function App() {
   } }, [
     { id: "home", label: "Home", icon: Home },
     { id: "plans", label: "Pl\xE4ne", icon: ClipboardList },
-    { id: "history", label: "Verlauf", icon: HistoryIcon },
-    { id: "progress", label: "Fortschritt", icon: TrendingUp }
+    { id: "history", label: "Verlauf", icon: HistoryIcon }
   ].map((tab) => {
     const active = view === tab.id;
     const Icon = tab.icon;
