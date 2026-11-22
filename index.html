@@ -473,7 +473,10 @@ const EXERCISES = [
   { id: "n11", name: "Romanian Deadlift", group: "Beine" },
   // 21.11.2026: neu (Assisted Dips ersetzt Butterfly, Landmine Press ersetzt Lateral Raise Maschine in Plan A). Butterfly (n5) und Lateral Raise Maschine (n7) bleiben im Katalog, damit der Verlauf lesbar bleibt.
   { id: "n12", name: "Assisted Dips", group: "Brust", assisted: true },
-  { id: "n13", name: "Landmine Press", group: "Schultern" }
+  { id: "n13", name: "Landmine Press", group: "Schultern" },
+  // 22.11.2026: neu nur fuer Plan B (Hammer Curls ersetzt Curls, freie Dips ersetzen Triceps Pushdown). Curls (n4) und Triceps Pushdown (n6) bleiben im Katalog und in Plan A bzw. im Verlauf.
+  { id: "n14", name: "Hammer Curls", group: "Arme" },
+  { id: "n15", name: "Dips", group: "Arme" }
 ];
 const MIGRATION_KEY = "migration-2026-10-01-plans";
 const exRef = (id, targetSets) => {
@@ -861,6 +864,25 @@ function App() {
             loadedPlans = next2;
           } catch (err) {
             console.error("Plan-Umstellung 21.11. fehlgeschlagen", err);
+          }
+        }
+        const PLAN3_KEY = "migration-2026-11-22-planb-dips-hammercurls";
+        let migrated3 = false;
+        try { await window.storage.get(PLAN3_KEY, false); migrated3 = true; } catch (e) { migrated3 = false; }
+        if (!migrated3) {
+          try {
+            // Einmalig (22.11.2026): nur Plan B. Curls -> Hammer Curls, Triceps Pushdown -> Dips. Saetze pro Uebung und Reihenfolge bleiben. Plan A und Trainingsverlauf bleiben unveraendert.
+            const isPlan3 = (pl, letter) => new RegExp("(^|\\s)" + letter + "$", "i").test((pl.name || "").trim());
+            const next3 = loadedPlans.map((pl) => {
+              if (!isPlan3(pl, "B")) return pl;
+              return { ...pl, exercises: (pl.exercises || []).map((x) => x.exerciseId === "n4" ? exRef("n14", x.targetSets) : x.exerciseId === "n6" ? exRef("n15", x.targetSets) : x) };
+            });
+            await window.storage.set("workout-plans-backup-2026-11-22", JSON.stringify(loadedPlans), false);
+            await window.storage.set(PLANS_KEY, JSON.stringify(next3), false);
+            await window.storage.set(PLAN3_KEY, new Date().toISOString(), false);
+            loadedPlans = next3;
+          } catch (err) {
+            console.error("Plan-Umstellung 22.11. fehlgeschlagen", err);
           }
         }
         setPlans(loadedPlans);
