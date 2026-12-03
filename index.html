@@ -537,6 +537,8 @@ const shareSessionText = async (s) => {
   try { await navigator.clipboard.writeText(text); return "copied"; } catch (e) { return "fail"; }
 };
 const PLANS_KEY = "workout-plans-v1";
+// 03.12.2026: eigene Uebungen (Name, Muskelgruppe, assistiert), von Steffen im Plan-Editor angelegt. Der Katalog EXERCISES bleibt unveraendert.
+const CUSTOM_EX_KEY = "workout-custom-exercises-v1";
 const SESSIONS_KEY = "workout-sessions-v1";
 const REST_DURATION = 120;
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -803,6 +805,11 @@ function App() {
   const [toast, setToast] = useState("");
   const [editingPlan, setEditingPlan] = useState(null);
   const [editorFilter, setEditorFilter] = useState("Alle");
+  const [customExercises, setCustomExercises] = useState([]);
+  const [showNewEx, setShowNewEx] = useState(false);
+  const [newExName, setNewExName] = useState("");
+  const [newExGroup, setNewExGroup] = useState("Brust");
+  const [newExAssisted, setNewExAssisted] = useState(false);
   const [activeSession, setActiveSession] = useState(null);
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
   const [workoutStartTime, setWorkoutStartTime] = useState(null);
@@ -895,6 +902,13 @@ function App() {
       } catch (e) {
         setSessions([]);
       }
+      try {
+        const c = await window.storage.get(CUSTOM_EX_KEY, false);
+        const list = c ? JSON.parse(c.value) : [];
+        setCustomExercises(Array.isArray(list) ? list.filter((x) => x && x.id && x.name && x.group) : []);
+      } catch (e) {
+        setCustomExercises([]);
+      }
       setLoading(false);
     })();
   }, []);
@@ -981,6 +995,33 @@ function App() {
       await window.storage.set(PLANS_KEY, JSON.stringify(next), false);
     } catch (e) {
     }
+  };
+  const allExercises = useMemo(() => [...EXERCISES, ...customExercises], [customExercises]);
+  const persistCustomExercises = async (next) => {
+    setCustomExercises(next);
+    try {
+      await window.storage.set(CUSTOM_EX_KEY, JSON.stringify(next), false);
+    } catch (e) {
+    }
+  };
+  const addCustomExercise = async () => {
+    const name = newExName.trim().replace(/\s+/g, " ");
+    if (!name) return;
+    if (allExercises.some((x) => x.name.toLowerCase() === name.toLowerCase())) {
+      setToast("Die \u00dcbung gibt es schon");
+      return;
+    }
+    const ex = { id: "c" + uid(), name, group: newExGroup, assisted: newExAssisted };
+    await persistCustomExercises([...customExercises, ex]);
+    setEditingPlan((p) => p ? { ...p, exercises: [...p.exercises, { exerciseId: ex.id, name: ex.name, group: ex.group, assisted: !!ex.assisted, targetSets: 3 }] } : p);
+    setNewExName("");
+    setNewExAssisted(false);
+    setShowNewEx(false);
+    setToast("\u00dcbung angelegt und zum Plan hinzugef\u00fcgt");
+  };
+  const removeCustomExercise = async (id) => {
+    await persistCustomExercises(customExercises.filter((x) => x.id !== id));
+    setToast("Eigene \u00dcbung gel\u00f6scht (Pl\u00e4ne und Verlauf bleiben)");
   };
   const persistSessions = async (next) => {
     setSessions(next);
@@ -1188,7 +1229,7 @@ function App() {
       onChange: (e) => updateEditorExercise(ex.exerciseId, "targetSets", Number(e.target.value)),
       style: { width: 34, textAlign: "center", background: C.surfaceAlt, border: `1px solid ${C.border}`, borderRadius: 6, color: C.text, fontFamily: F.mono, fontSize: 13, padding: "4px 0" }
     }
-  ), /* @__PURE__ */ React.createElement("span", { style: { fontSize: 10.5, color: C.textFaint } }, "S\xE4tze")), /* @__PURE__ */ React.createElement("button", { onClick: () => toggleExerciseInEditor({ id: ex.exerciseId }) }, /* @__PURE__ */ React.createElement(X, { size: 15, color: C.textFaint }))))))), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12.5, fontWeight: 700, color: C.textSoft, textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 8 } }, "\xDCbung hinzuf\xFCgen"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, overflowX: "auto", paddingBottom: 8, marginBottom: 10 } }, /* @__PURE__ */ React.createElement(GroupChip, { label: "Alle", active: editorFilter === "Alle", onClick: () => setEditorFilter("Alle") }), MUSCLE_GROUPS.map((g) => /* @__PURE__ */ React.createElement(GroupChip, { key: g, label: g, color: GROUP_COLOR[g], active: editorFilter === g, onClick: () => setEditorFilter(g) }))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 6, marginBottom: 24 } }, EXERCISES.filter((ex) => editorFilter === "Alle" || ex.group === editorFilter).map((ex) => {
+  ), /* @__PURE__ */ React.createElement("span", { style: { fontSize: 10.5, color: C.textFaint } }, "S\xE4tze")), /* @__PURE__ */ React.createElement("button", { onClick: () => toggleExerciseInEditor({ id: ex.exerciseId }) }, /* @__PURE__ */ React.createElement(X, { size: 15, color: C.textFaint }))))))), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12.5, fontWeight: 700, color: C.textSoft, textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 8 } }, "\xDCbung hinzuf\xFCgen"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, overflowX: "auto", paddingBottom: 8, marginBottom: 10 } }, /* @__PURE__ */ React.createElement(GroupChip, { label: "Alle", active: editorFilter === "Alle", onClick: () => setEditorFilter("Alle") }), MUSCLE_GROUPS.map((g) => /* @__PURE__ */ React.createElement(GroupChip, { key: g, label: g, color: GROUP_COLOR[g], active: editorFilter === g, onClick: () => setEditorFilter(g) }))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 6, marginBottom: 24 } }, allExercises.filter((ex) => editorFilter === "Alle" || ex.group === editorFilter).map((ex) => {
     const selected = editingPlan.exercises.some((x) => x.exerciseId === ex.id);
     return /* @__PURE__ */ React.createElement("button", { key: ex.id, onClick: () => toggleExerciseInEditor(ex), style: {
       display: "flex",
@@ -1205,7 +1246,7 @@ function App() {
       color: C.text,
       font: "inherit"
     } }, /* @__PURE__ */ React.createElement(GroupBar, { group: ex.group }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, display: "flex", alignItems: "center", justifyContent: "space-between" } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 13.5, fontWeight: 600, color: C.text, lineHeight: 1.3, marginBottom: 3 } }, ex.name), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 10.5, color: GROUP_COLOR[ex.group], lineHeight: 1.3 } }, ex.group)), selected ? /* @__PURE__ */ React.createElement(Check, { size: 16, color: C.accent }) : /* @__PURE__ */ React.createElement(Plus, { size: 16, color: C.textFaint })));
-  })), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 10 } }, /* @__PURE__ */ React.createElement("button", { onClick: () => setView("plans"), style: { flex: 1, background: C.surfaceAlt, border: `1px solid ${C.border}`, borderRadius: 11, padding: "13px 0", color: C.textSoft, fontFamily: F.body, fontWeight: 700, fontSize: 13.5 } }, "Abbrechen"), /* @__PURE__ */ React.createElement("button", { onClick: savePlan, disabled: !editingPlan.name.trim() || editingPlan.exercises.length === 0, style: {
+  })), /* @__PURE__ */ React.createElement("div", { style: { marginBottom: 24 } }, !showNewEx ? /* @__PURE__ */ React.createElement("button", { onClick: () => setShowNewEx(true), "data-testid": "new-ex-open", style: { width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: "transparent", border: `1px dashed ${C.accentBorder}`, borderRadius: 11, padding: "12px 0", color: C.accent, fontFamily: F.body, fontWeight: 700, fontSize: 13.5 } }, /* @__PURE__ */ React.createElement(Plus, { size: 15, color: C.accent }), "Eigene \u00dcbung anlegen") : /* @__PURE__ */ React.createElement("div", { style: { background: C.surface, border: `1px solid ${C.accentBorder}`, borderRadius: 12, padding: 14 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12.5, fontWeight: 700, color: C.textSoft, textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 10 } }, "Neue \u00dcbung"), /* @__PURE__ */ React.createElement("input", { type: "text", value: newExName, onChange: (e) => setNewExName(e.target.value), placeholder: "Name der \u00dcbung", maxLength: 40, "data-testid": "new-ex-name", style: { width: "100%", boxSizing: "border-box", background: C.surfaceAlt, border: `1px solid ${C.border}`, borderRadius: 9, color: C.text, fontFamily: F.body, fontSize: 14, padding: "10px 12px", marginBottom: 10 } }), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 11, color: C.textFaint, marginBottom: 6 } }, "Muskelgruppe"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, overflowX: "auto", paddingBottom: 8, marginBottom: 6 } }, MUSCLE_GROUPS.map((g) => /* @__PURE__ */ React.createElement(GroupChip, { key: g, label: g, color: GROUP_COLOR[g], active: newExGroup === g, onClick: () => setNewExGroup(g) }))), /* @__PURE__ */ React.createElement("label", { style: { display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: C.textSoft, marginBottom: 12 } }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: newExAssisted, onChange: (e) => setNewExAssisted(e.target.checked), "data-testid": "new-ex-assisted" }), "Assistiert (Gegengewicht, z. B. Dips-Maschine)"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 10 } }, /* @__PURE__ */ React.createElement("button", { onClick: () => { setShowNewEx(false); setNewExName(""); setNewExAssisted(false); }, style: { flex: 1, background: C.surfaceAlt, border: `1px solid ${C.border}`, borderRadius: 10, padding: "11px 0", color: C.textSoft, fontFamily: F.body, fontWeight: 700, fontSize: 13 } }, "Abbrechen"), /* @__PURE__ */ React.createElement("button", { onClick: addCustomExercise, disabled: !newExName.trim(), "data-testid": "new-ex-save", style: { flex: 2, background: newExName.trim() ? C.accent : C.surfaceHi, border: "none", borderRadius: 10, padding: "11px 0", color: newExName.trim() ? C.bg : C.textFaint, fontFamily: F.body, fontWeight: 700, fontSize: 13 } }, "Anlegen"))), customExercises.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: 14 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 11, color: C.textFaint, marginBottom: 6 } }, "Eigene \u00dcbungen"), customExercises.map((ex) => /* @__PURE__ */ React.createElement("div", { key: ex.id, style: { display: "flex", alignItems: "center", justifyContent: "space-between", background: C.surface, border: `1px solid ${C.border}`, borderRadius: 9, padding: "8px 12px", marginBottom: 6 } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: 13, color: C.text } }, ex.name, " ", /* @__PURE__ */ React.createElement("span", { style: { fontSize: 10.5, color: GROUP_COLOR[ex.group] } }, ex.group)), /* @__PURE__ */ React.createElement("button", { onClick: () => removeCustomExercise(ex.id), "aria-label": "Eigene \u00dcbung l\u00f6schen", "data-testid": "new-ex-delete", style: { background: "transparent", border: "none", padding: 4 } }, /* @__PURE__ */ React.createElement(X, { size: 14, color: C.textFaint })))))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 10 } }, /* @__PURE__ */ React.createElement("button", { onClick: () => setView("plans"), style: { flex: 1, background: C.surfaceAlt, border: `1px solid ${C.border}`, borderRadius: 11, padding: "13px 0", color: C.textSoft, fontFamily: F.body, fontWeight: 700, fontSize: 13.5 } }, "Abbrechen"), /* @__PURE__ */ React.createElement("button", { onClick: savePlan, disabled: !editingPlan.name.trim() || editingPlan.exercises.length === 0, style: {
     flex: 2,
     background: !editingPlan.name.trim() || editingPlan.exercises.length === 0 ? C.surfaceHi : C.accent,
     border: "none",
