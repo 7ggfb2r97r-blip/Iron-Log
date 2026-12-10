@@ -488,7 +488,11 @@ const EXERCISES = [
   { id: "n13", name: "Landmine Press", group: "Schultern" },
   // 22.11.2026: neu nur fuer Plan B (Hammer Curls ersetzt Curls, freie Dips ersetzen Triceps Pushdown). Curls (n4) und Triceps Pushdown (n6) bleiben im Katalog und in Plan A bzw. im Verlauf.
   { id: "n14", name: "Hammer Curls", group: "Arme" },
-  { id: "n15", name: "Dips", group: "Arme" }
+  { id: "n15", name: "Dips", group: "Arme" },
+  // 10.12.2026: bisher nur als eigene Uebungen angelegt, jetzt fest im Katalog (Leg Extensions in Plan A, Tibialis Raises und Deadlift in Plan B).
+  { id: "n16", name: "Leg Extensions", group: "Beine" },
+  { id: "n17", name: "Tibialis Raises", group: "Beine" },
+  { id: "n18", name: "Deadlift", group: "Beine" }
 ];
 const MIGRATION_KEY = "migration-2026-10-01-plans";
 const exRef = (id, targetSets) => {
@@ -902,6 +906,39 @@ function App() {
             loadedPlans = next3;
           } catch (err) {
             console.error("Plan-Umstellung 22.11. fehlgeschlagen", err);
+          }
+        }
+        const PLAN4_KEY = "migration-2026-12-10-plaene-v3";
+        let migrated4 = false;
+        try { await window.storage.get(PLAN4_KEY, false); migrated4 = true; } catch (e) { migrated4 = false; }
+        if (!migrated4) {
+          try {
+            // Einmalig (10.12.2026): Plan A und Plan B bekommen genau die Uebungen und Satzzahlen aus Steffens Plan-Editor (inkl. Leg Extensions, Tibialis Raises, Deadlift). Bereits vorhandene Uebungen (auch eigene) werden ueber den Namen wiederverwendet, damit der Verlauf lesbar bleibt. Trainingsverlauf bleibt. Sicherung wird angelegt.
+            const norm = (n) => String(n || "").toLowerCase().replace(/rasies/g, "raises").replace(/\s+/g, " ").trim();
+            const known = {};
+            loadedPlans.forEach((pl) => (pl.exercises || []).forEach((x) => { known[norm(x.name)] = x; }));
+            const mk = (t) => {
+              const k = norm(t[0]);
+              if (known[k]) return { ...known[k], name: t[0], targetSets: t[1] };
+              const ex = EXERCISES.find((e) => norm(e.name) === k);
+              return ex ? exRef(ex.id, t[1]) : null;
+            };
+            const listA4 = [["Bulgarian Split Squats", 2], ["Jefferson Curls", 2], ["Deadstop Row", 2], ["Curls", 2], ["Assisted Dips", 2], ["Landmine Press", 2], ["Leg Extensions", 1]].map(mk).filter(Boolean);
+            const listB4 = [["Assisted Pull Ups", 2], ["Chestpress", 2], ["Calve Raises", 2], ["Hammer Curls", 2], ["Dips", 2], ["Tibialis Raises", 2], ["Deadlift", 2]].map(mk).filter(Boolean);
+            const isPlan4 = (pl, letter) => new RegExp("(^|\\s)" + letter + "$", "i").test((pl.name || "").trim());
+            let next4 = loadedPlans.map((pl) => {
+              if (isPlan4(pl, "A")) return { ...pl, exercises: listA4 };
+              if (isPlan4(pl, "B")) return { ...pl, exercises: listB4 };
+              return pl;
+            });
+            if (!next4.some((pl) => isPlan4(pl, "A"))) next4 = [...next4, { id: uid(), name: "Plan A", exercises: listA4 }];
+            if (!next4.some((pl) => isPlan4(pl, "B"))) next4 = [...next4, { id: uid(), name: "Plan B", exercises: listB4 }];
+            await window.storage.set("workout-plans-backup-2026-12-10", JSON.stringify(loadedPlans), false);
+            await window.storage.set(PLANS_KEY, JSON.stringify(next4), false);
+            await window.storage.set(PLAN4_KEY, new Date().toISOString(), false);
+            loadedPlans = next4;
+          } catch (err) {
+            console.error("Plan-Umstellung 10.12. fehlgeschlagen", err);
           }
         }
         setPlans(loadedPlans);
