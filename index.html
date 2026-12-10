@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>Iron Log</title>
 <link rel="manifest" href="manifest.json" />
 <meta name="theme-color" content="#121316" />
@@ -12,8 +12,19 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 
 <style>
-  html, body { margin: 0; padding: 0; background: #0b0c0e; min-height: 100vh; }
-  #root { min-height: 100vh; display: flex; justify-content: center; padding: 24px 0; box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #0b0c0e; min-height: 100vh; min-height: 100dvh; overscroll-behavior: none; touch-action: manipulation; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+  button, [role="button"] { -webkit-user-select: none; user-select: none; }
+  #root { min-height: 100vh; min-height: 100dvh; display: flex; justify-content: center; padding: 24px 0; padding-top: calc(24px + env(safe-area-inset-top, 0px)); padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
+  /* Vollbild auf dem Handy: kein Rahmen, Tab-Leiste fest unten, Safe-Area beachten */
+  .il-app { overflow: clip !important; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .il-nav { position: fixed !important; left: 50% !important; right: auto !important; transform: translateX(-50%); width: 100%; max-width: 440px; box-sizing: border-box; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important; z-index: 30; }
+  .il-toast { position: fixed !important; margin-bottom: env(safe-area-inset-bottom, 0px); }
+  .il-rest { bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
+  .il-intro { position: fixed !important; border-radius: 0 !important; }
+  @media (max-width: 500px) {
+    #root { padding: 0 !important; display: block !important; }
+    .il-app { border-radius: 0 !important; max-width: none !important; min-height: 100vh !important; min-height: 100dvh !important; }
+  }
   #fallback { display:none; color:#F3F1EA; font-family:sans-serif; max-width:480px; margin:60px auto; padding:0 20px; line-height:1.5; }
 </style>
 </head>
@@ -739,7 +750,7 @@ function SwipeToDelete({ children, onDelete, borderRadius = 14 }) {
   ));
 }
 function IntroScreen({ exiting }) {
-  return /* @__PURE__ */ React.createElement("div", { style: {
+  return /* @__PURE__ */ React.createElement("div", { className: "il-intro", style: {
     position: "absolute",
     inset: 0,
     zIndex: 50,
@@ -1154,7 +1165,7 @@ function App() {
     setView("home");
   };
   const showNav = ["home", "plans", "history"].includes(view);
-  return /* @__PURE__ */ React.createElement("div", { style: {
+  return /* @__PURE__ */ React.createElement("div", { className: "il-app", style: {
     background: C.bg,
     minHeight: 640,
     width: "100%",
@@ -1277,7 +1288,7 @@ function App() {
       updateSet(eIdx, sIdx, "done", newDone);
       if (newDone) startRestTimer(REST_DURATION);
     } }), ex.sets.length > 1 ? /* @__PURE__ */ React.createElement("button", { onClick: () => removeSet(eIdx, sIdx), style: { background: "none", border: "none", padding: 2, display: "flex", alignItems: "center", justifyContent: "center" } }, /* @__PURE__ */ React.createElement(X, { size: 15, color: C.textFaint })) : /* @__PURE__ */ React.createElement("span", { style: { width: 15 } })));
-  }), /* @__PURE__ */ React.createElement("button", { onClick: () => addSet(eIdx), style: { marginTop: 4, background: "none", border: "none", color: C.accent, fontSize: 12, fontWeight: 700, display: "flex", alignItems: "center", gap: 4 } }, /* @__PURE__ */ React.createElement(Plus, { size: 13 }), " Satz")))))), activeSession.entries.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 10.5, color: C.textFaint, textAlign: "center", marginTop: 10 } }, "\u2190 \xDCbung nach links wischen, um sie nur heute zu \xFCberspringen"), restRemaining !== null && /* @__PURE__ */ React.createElement("div", { style: {
+  }), /* @__PURE__ */ React.createElement("button", { onClick: () => addSet(eIdx), style: { marginTop: 4, background: "none", border: "none", color: C.accent, fontSize: 12, fontWeight: 700, display: "flex", alignItems: "center", gap: 4 } }, /* @__PURE__ */ React.createElement(Plus, { size: 13 }), " Satz")))))), activeSession.entries.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 10.5, color: C.textFaint, textAlign: "center", marginTop: 10 } }, "\u2190 \xDCbung nach links wischen, um sie nur heute zu \xFCberspringen"), restRemaining !== null && /* @__PURE__ */ React.createElement("div", { className: "il-rest", style: {
     position: "sticky",
     bottom: 8,
     marginTop: 16,
@@ -1318,7 +1329,7 @@ function App() {
       borderRadius: 999,
       padding: "3px 9px"
     } }, st.weight || 0, "kg \xD7 ", st.reps || 0)))))))));
-  }))), toast && /* @__PURE__ */ React.createElement("div", { style: {
+  }))), toast && /* @__PURE__ */ React.createElement("div", { className: "il-toast", style: {
     position: "absolute",
     bottom: showNav ? 76 : 20,
     left: "50%",
@@ -1332,7 +1343,7 @@ function App() {
     borderRadius: 999,
     whiteSpace: "nowrap",
     zIndex: 20
-  } }, toast), showNav && /* @__PURE__ */ React.createElement("div", { style: {
+  } }, toast), showNav && /* @__PURE__ */ React.createElement("div", { className: "il-nav", style: {
     position: "absolute",
     bottom: 0,
     left: 0,
@@ -1392,5 +1403,10 @@ try {
   }
 </script>
 
+<script>
+// Vollbild-App-Gefühl auf iOS: Pinch-Zoom und Doppeltipp-Zoom abfangen
+['gesturestart','gesturechange','gestureend'].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault();},{passive:false});});
+document.addEventListener('touchmove',function(ev){if(ev.touches&&ev.touches.length>1)ev.preventDefault();},{passive:false});
+</script>
 </body>
 </html>
