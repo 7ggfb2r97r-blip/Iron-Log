@@ -1,12 +1,12 @@
-const CACHE_NAME = 'iron-log-v18';
+const CACHE_NAME = 'iron-log-v19';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './apple-touch-icon.png',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-512-maskable.png',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-512-maskable.png',
 ];
 
 self.addEventListener('install', (event) => {

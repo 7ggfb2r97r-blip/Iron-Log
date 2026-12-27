@@ -579,6 +579,98 @@ function BackupCard({ onToast }) {
   return h("div", { style: boxStyle() },
     h("button", { "data-testid": "backup", style: { ...btnStyle(false), width: "100%" }, onClick: async () => onToast(await exportBackup()) }, "Verlauf sichern (Backup)"));
 }
+// Automatische Uebertragung (27.12.2026): beendete Workouts gehen an ein eigenes Google-Apps-Skript. Adresse und Kennwort stehen nur auf diesem Geraet.
+const SYNC_CFG_KEY = "ironlog-sync-config-v1";
+const SYNC_QUEUE_KEY = "ironlog-sync-queue-v1";
+const readJson = (k, fallback) => { try { return JSON.parse(window.localStorage.getItem(k)) || fallback; } catch (e) { return fallback; } };
+const writeJson = (k, v) => window.localStorage.setItem(k, JSON.stringify(v));
+const syncConfig = () => readJson(SYNC_CFG_KEY, { url: "", key: "" });
+const syncQueue = () => readJson(SYNC_QUEUE_KEY, []);
+const validSyncUrl = (u) => /^https:\/\/script\.google\.com\/macros\/s\/[^\/]+\/exec$/.test(u);
+const syncChanged = () => window.dispatchEvent(new Event("ironlog-sync"));
+const postToScript = async (body) => {
+  const cfg = syncConfig();
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 20000);
+  try {
+    // text/plain vermeidet eine CORS-Vorabfrage, die Apps Script nicht beantwortet.
+    const res = await fetch(cfg.url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ...body, key: cfg.key }), signal: ctrl.signal });
+    return await res.json();
+  } finally { clearTimeout(timer); }
+};
+let syncRunning = null;
+const flushQueue = () => {
+  if (syncRunning) return syncRunning;
+  syncRunning = (async () => {
+    const cfg = syncConfig();
+    if (!validSyncUrl(cfg.url) || !cfg.key) return { sent: 0, error: "nicht eingerichtet" };
+    let sent = 0;
+    while (syncQueue().length) {
+      const item = syncQueue()[0];
+      try {
+        const r = await postToScript(item);
+        if (!r || !r.ok) return { sent, error: (r && r.error) || "Skript meldet Fehler" };
+      } catch (e) {
+        return { sent, error: "keine Verbindung" };
+      }
+      writeJson(SYNC_QUEUE_KEY, syncQueue().filter((x) => x.id !== item.id));
+      sent++;
+    }
+    return { sent, error: "" };
+  })().finally(() => { syncRunning = null; syncChanged(); });
+  return syncRunning;
+};
+// Nur eingerichtete Geraete merken sich Workouts, sonst wuerden alte Einheiten spaeter doppelt ankommen.
+const queueSession = (s) => {
+  const cfg = syncConfig();
+  if (!validSyncUrl(cfg.url) || !cfg.key) return false;
+  if (!s.entries.some((e) => e.sets.some((st) => st.done))) return false;
+  writeJson(SYNC_QUEUE_KEY, [...syncQueue().filter((x) => x.id !== s.id), { id: s.id, date: s.date, plan: s.planName, text: buildShareText(s) }]);
+  syncChanged();
+  return true;
+};
+window.addEventListener("online", () => { flushQueue(); });
+window.addEventListener("load", () => { flushQueue(); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") flushQueue(); });
+function SyncCard({ onToast }) {
+  const h = React.createElement;
+  const [cfg, setCfg] = useState(syncConfig);
+  const [open, setOpen] = useState(false);
+  const [waiting, setWaiting] = useState(syncQueue().length);
+  useEffect(() => {
+    const update = () => setWaiting(syncQueue().length);
+    window.addEventListener("ironlog-sync", update);
+    update();
+    return () => window.removeEventListener("ironlog-sync", update);
+  }, []);
+  const saved = syncConfig();
+  const ready = validSyncUrl(saved.url) && !!saved.key;
+  const field = (type, value, placeholder, name) => h("input", { type, value, placeholder, "data-testid": name, autoCapitalize: "off", autoCorrect: "off", autoComplete: "off", spellCheck: false,
+    onChange: (e) => setCfg({ ...cfg, [name]: e.target.value }),
+    style: { width: "100%", background: C.surfaceAlt, border: `1px solid ${C.border}`, borderRadius: 9, color: C.text, fontSize: 16, padding: "10px 12px", marginTop: 8, outline: "none", boxSizing: "border-box" } });
+  const save = async () => {
+    const next = { url: cfg.url.trim(), key: cfg.key.trim() };
+    if (!validSyncUrl(next.url)) { onToast("Adresse muss mit /exec enden"); return; }
+    if (!next.key) { onToast("Kennwort fehlt"); return; }
+    writeJson(SYNC_CFG_KEY, next);
+    try {
+      const r = await postToScript({ test: true });
+      if (!r.ok) { onToast("Skript: " + (r.error || "Fehler")); return; }
+    } catch (e) { onToast("Gespeichert, aber keine Verbindung"); return; }
+    setOpen(false);
+    onToast("Verbindung steht");
+    flushQueue();
+  };
+  const sendNow = async () => { const r = await flushQueue(); onToast(r.error ? "Nicht gesendet: " + r.error : "Gesendet"); };
+  return h("div", { style: boxStyle() },
+    h("button", { "data-testid": "sync-open", onClick: () => setOpen(!open), style: { background: "none", border: "none", padding: 0, color: C.text, fontFamily: F.body, fontWeight: 700, fontSize: 13.5, width: "100%", textAlign: "left" } }, "Automatische \u00dcbertragung"),
+    h("div", { "data-testid": "sync-status", style: { fontSize: 11.5, color: waiting ? C.accent : C.textFaint, marginTop: 4 } }, !ready ? "Noch nicht eingerichtet" : waiting ? waiting + (waiting === 1 ? " Workout wartet" : " Workouts warten") : "Eingerichtet, alles gesendet"),
+    ready && waiting > 0 && h("div", { style: { display: "flex", marginTop: 8 } }, h("button", { "data-testid": "sync-now", onClick: sendNow, style: btnStyle(true) }, "Jetzt senden")),
+    open && h("div", null,
+      field("url", cfg.url, "Skript-Adresse (\u2026/exec)", "url"),
+      field("password", cfg.key, "Kennwort", "key"),
+      h("div", { style: { display: "flex", marginTop: 8 } }, h("button", { "data-testid": "sync-save", onClick: save, style: btnStyle(true) }, "Speichern und testen"))));
+}
 const PLANS_KEY = "workout-plans-v1";
 // 03.12.2026: eigene Uebungen (Name, Muskelgruppe, assistiert), von Steffen im Plan-Editor angelegt. Der Katalog EXERCISES bleibt unveraendert.
 const CUSTOM_EX_KEY = "workout-custom-exercises-v1";
@@ -1213,6 +1305,7 @@ function App() {
     const durationSeconds = workoutStartTime ? Math.floor((Date.now() - workoutStartTime) / 1e3) : elapsedSeconds;
     const session = { id: uid(), date: (/* @__PURE__ */ new Date()).toISOString(), planId: activeSession.planId, planName: activeSession.planName, entries: activeSession.entries, durationSeconds };
     persistSessions([...sessions, session]);
+    const queued = queueSession(session);
     setActiveSession(null);
     setShowCancelConfirm(false);
     setWorkoutStartTime(null);
@@ -1220,6 +1313,7 @@ function App() {
     setToast("Workout gespeichert \u{1F4AA}");
     setExpandedSessionId(session.id);
     setView("history");
+    if (queued) flushQueue().then((r) => setToast(r.error ? "Gespeichert, wird sp\u00e4ter gesendet" : "Gespeichert und gesendet"));
   };
   const cancelWorkout = () => {
     stopRestTimer();
@@ -1383,7 +1477,7 @@ function App() {
     alignItems: "center",
     justifyContent: "center",
     gap: 8
-  } }, /* @__PURE__ */ React.createElement(Check, { size: 17 }), " Workout beenden")), view === "history" && /* @__PURE__ */ React.createElement("div", { style: { padding: "22px 18px 90px" } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.display, fontSize: 26, letterSpacing: 1, marginBottom: 18 } }, "VERLAUF"), React.createElement(BackupCard, { onToast: setToast }), sessions.length === 0 && /* @__PURE__ */ React.createElement(EmptyState, { icon: HistoryIcon, title: "Noch keine Historie", subtitle: "Beende dein erstes Workout, um es hier zu sehen." }), sessions.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 11, color: C.textFaint, marginBottom: 10 } }, "\u2190 Nach links wischen zum L\xF6schen"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 9 } }, [...sessions].sort((a, b) => new Date(b.date) - new Date(a.date)).map((s) => {
+  } }, /* @__PURE__ */ React.createElement(Check, { size: 17 }), " Workout beenden")), view === "history" && /* @__PURE__ */ React.createElement("div", { style: { padding: "22px 18px 90px" } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.display, fontSize: 26, letterSpacing: 1, marginBottom: 18 } }, "VERLAUF"), React.createElement(SyncCard, { onToast: setToast }), React.createElement(BackupCard, { onToast: setToast }), sessions.length === 0 && /* @__PURE__ */ React.createElement(EmptyState, { icon: HistoryIcon, title: "Noch keine Historie", subtitle: "Beende dein erstes Workout, um es hier zu sehen." }), sessions.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 11, color: C.textFaint, marginBottom: 10 } }, "\u2190 Nach links wischen zum L\xF6schen"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 9 } }, [...sessions].sort((a, b) => new Date(b.date) - new Date(a.date)).map((s) => {
     const open = expandedSessionId === s.id;
     return /* @__PURE__ */ React.createElement(SwipeToDelete, { key: s.id, onDelete: () => deleteSession(s.id), borderRadius: 13 }, /* @__PURE__ */ React.createElement("div", { style: { background: C.surface, border: `1px solid ${C.border}`, borderRadius: 13, overflow: "hidden" } }, /* @__PURE__ */ React.createElement("button", { onClick: () => setExpandedSessionId(open ? null : s.id), style: { width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", padding: "13px 14px", background: "none", border: "none", color: C.text, font: "inherit" } }, /* @__PURE__ */ React.createElement("div", { style: { textAlign: "left" } }, /* @__PURE__ */ React.createElement("div", { style: { fontWeight: 700, fontSize: 14, color: C.text } }, s.planName), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 11, color: C.textFaint } }, fmtDate(s.date), " \xB7 ", s.entries.length, " \xDCbungen", s.durationSeconds ? ` \xB7 ${fmtDuration(s.durationSeconds)}` : "")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8 } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: F.mono, fontSize: 13, color: C.accent } }, Math.round(sessionVolume(s)), " kg"), open ? /* @__PURE__ */ React.createElement(ChevronDown, { size: 16, color: C.textFaint }) : /* @__PURE__ */ React.createElement(ChevronRight, { size: 16, color: C.textFaint }))), /* @__PURE__ */ React.createElement("div", { style: { padding: "0 14px 12px" } }, /* @__PURE__ */ React.createElement("button", { onClick: async () => { const r = await shareSessionText(s); if (r === "shared") setToast("Geteilt"); else if (r === "copied") setToast("Text kopiert"); else if (r === "fail") setToast("Teilen nicht m\u00f6glich"); }, style: { width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "9px 12px", borderRadius: 10, background: C.surfaceAlt, border: `1px solid ${C.border}`, color: C.text, font: "inherit", fontSize: 13, fontWeight: 600, cursor: "pointer" } }, /* @__PURE__ */ React.createElement(ShareIcon, { size: 15 }), " Teilen")), open && /* @__PURE__ */ React.createElement("div", { style: { padding: "0 14px 14px", display: "flex", flexDirection: "column", gap: 10 } }, s.entries.map((e) => /* @__PURE__ */ React.createElement("div", { key: e.exerciseId, style: { borderTop: `1px solid ${C.border}`, paddingTop: 10, display: "flex", gap: 10 } }, /* @__PURE__ */ React.createElement(GroupBar, { group: e.group }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12.5, fontWeight: 600, marginBottom: 6 } }, e.name), e.sets.filter((st) => st.done).length === 0 ? /* @__PURE__ */ React.createElement("div", { style: { fontSize: 11.5, color: C.textFaint } }, "Keine S\xE4tze abgeschlossen") : /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 6 } }, e.sets.filter((st) => st.done).map((st, i) => /* @__PURE__ */ React.createElement("span", { key: i, style: {
       fontFamily: F.mono,
