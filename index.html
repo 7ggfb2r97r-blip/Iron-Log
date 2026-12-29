@@ -674,6 +674,34 @@ function SyncCard({ onToast }) {
 const PLANS_KEY = "workout-plans-v1";
 // 03.12.2026: eigene Uebungen (Name, Muskelgruppe, assistiert), von Steffen im Plan-Editor angelegt. Der Katalog EXERCISES bleibt unveraendert.
 const CUSTOM_EX_KEY = "workout-custom-exercises-v1";
+// 29.12.2026: Absturzschutz. Das laufende Training wird bei jeder Aenderung gesichert und beim naechsten Oeffnen fortgesetzt.
+const DRAFT_KEY = "personal:workout-draft-v1";
+const DRAFT_BROKEN_KEY = "personal:workout-draft-defekt";
+const DRAFT_PAUSE_MS = 4 * 60 * 60 * 1000;
+const loadDraft = () => {
+  try {
+    const d = readJson(DRAFT_KEY, null);
+    if (!d) return null;
+    const ok = d.session && Array.isArray(d.session.entries) && d.session.entries.every((e) => e && e.name && Array.isArray(e.sets));
+    const tries = (d.tries || 0) + 1;
+    // Laesst sich der Zwischenstand dreimal nicht anzeigen, wird er weggelegt, damit die App wieder startet.
+    if (!ok || tries > 3) {
+      writeJson(DRAFT_BROKEN_KEY, d);
+      window.localStorage.removeItem(DRAFT_KEY);
+      return null;
+    }
+    writeJson(DRAFT_KEY, { ...d, tries });
+    const now = Date.now(), saved = d.savedAt || now, start = d.start || saved;
+    // Nach mehr als 4 Stunden zaehlt die Zeit dazwischen nicht als Training.
+    return { session: d.session, start: now - saved > DRAFT_PAUSE_MS ? now - (saved - start) : start };
+  } catch (e) { return null; }
+};
+const saveDraft = (session, start) => {
+  try {
+    if (session) writeJson(DRAFT_KEY, { session, start, savedAt: Date.now(), tries: 0 });
+    else window.localStorage.removeItem(DRAFT_KEY);
+  } catch (e) { console.error("Zwischenstand nicht gesichert", e); }
+};
 const SESSIONS_KEY = "workout-sessions-v1";
 const REST_DURATION = 120;
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -1104,9 +1132,21 @@ function App() {
       } catch (e) {
         setCustomExercises([]);
       }
+      const draft = loadDraft();
+      if (draft) {
+        setWorkoutStartTime(draft.start);
+        setElapsedSeconds(Math.max(0, Math.floor((Date.now() - draft.start) / 1e3)));
+        setActiveSession(draft.session);
+        setView("workout");
+        setToast("Training wiederhergestellt");
+      }
       setLoading(false);
     })();
   }, []);
+  useEffect(() => {
+    if (loading) return;
+    saveDraft(activeSession, workoutStartTime);
+  }, [activeSession, workoutStartTime, loading]);
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(""), 2200);
