@@ -1,6 +1,6 @@
 # Iron Log 🏋️
 
-Ein Dark-Mode-Trainingstracker: Pläne erstellen, Workouts mit Gewicht/Sätzen/Wiederholungen/RIR loggen, Fortschritt pro Übung als Chart sehen, automatische Gewichts-Steigerungsvorschläge.
+Ein dunkler Trainingstracker: Pläne erstellen, Sätze mit Gewicht und Wiederholungen loggen, automatischer Pausentimer, Verlauf und Sicherung. Oberfläche „Fokus“ seit 29.12.2026. Schriften: Barlow und Barlow Condensed (SIL Open Font License, siehe `LIZENZ-Barlow.txt`).
 
 **Diese App ist eine einzige, komplett eigenständige `index.html`-Datei.** React, ReactDOM und der gesamte App-Code sind fest eingebettet — kein Build-Schritt, kein `npm install`, keine Internetverbindung zur Laufzeit nötig.
 
