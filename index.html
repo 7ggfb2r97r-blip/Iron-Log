@@ -5,20 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>Iron Log</title>
 <link rel="manifest" href="manifest.json" />
-<meta name="theme-color" content="#121316" />
+<meta name="theme-color" content="#000000" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Iron Log" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 
 <style>
-  html, body { margin: 0; padding: 0; background: #121316; min-height: 100vh; min-height: 100dvh; overscroll-behavior: none; touch-action: manipulation; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
-  html { background: #1B1D22; }
+  html, body { margin: 0; padding: 0; background: #000000; min-height: 100vh; min-height: 100dvh; overscroll-behavior: none; touch-action: manipulation; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+  html { background: #000000; }
   button, [role="button"] { -webkit-user-select: none; user-select: none; }
   #root { min-height: 100vh; min-height: 100dvh; display: flex; justify-content: center; padding: 24px 0; padding-top: calc(24px + env(safe-area-inset-top, 0px)); padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
   /* Vollbild auf dem Handy: kein Rahmen, Tab-Leiste fest unten, Safe-Area beachten */
   .il-app { overflow: clip !important; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
-  .il-nav { position: fixed !important; left: 50% !important; right: auto !important; transform: translateX(-50%); width: 100%; max-width: 440px; box-sizing: border-box; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important; z-index: 30; }
   .il-toast { position: fixed !important; margin-bottom: env(safe-area-inset-bottom, 0px); }
   .il-rest { bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
   .il-intro { position: fixed !important; border-radius: 0 !important; }
@@ -29,17 +28,34 @@
   /* Satz-Zeilen: Kopf und Felder im selben Raster, alles gleich hoch */
   .il-app input { box-sizing: border-box; }
   .il-row { display: grid; grid-template-columns: 16px minmax(0, 1fr) minmax(0, 1fr) 46px 26px; column-gap: 8px; align-items: center; margin-bottom: 8px; }
-  .il-row input { display: block; height: 46px; margin: 0; border-radius: 11px !important; font-size: 17px !important; -webkit-appearance: none; appearance: textfield; }
+  .il-row input { display: block; height: 46px; margin: 0; border-radius: 14px !important; font-size: 17px !important; -webkit-appearance: none; appearance: textfield; }
   .il-row input::-webkit-inner-spin-button, .il-row input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-  .il-row input::placeholder { color: #6F727B; opacity: 1; }
-  .il-row input:focus { border-color: #E8A33D !important; }
-  .il-row.il-done input { border-color: rgba(232,163,61,0.45) !important; }
+  .il-row input::placeholder { color: #8E8E93; opacity: 1; }
+  .il-row input:focus { border-color: #FF9F0A !important; }
+  .il-row.il-done input { border-color: rgba(255,159,10,0.45) !important; }
   .il-head { margin-bottom: 6px; }
   /* Training und Plan-Editor nutzen die ganze Bildschirmhoehe */
   @media (max-width: 500px) {
     .il-scroll { box-sizing: border-box; padding-bottom: 24px !important; max-height: none !important; height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
     .il-scroll .il-rest { bottom: 8px !important; }
   }
+  /* Glas nur fuer schwebende Bedienelemente, Karten bleiben deckend */
+  .il-glass {
+    background: linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.05)), rgba(38,38,42,.58);
+    -webkit-backdrop-filter: blur(22px) saturate(190%); backdrop-filter: blur(22px) saturate(190%);
+    border: 0;
+    box-shadow: inset 0 0 0 .5px rgba(255,255,255,.2), inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 1px rgba(255,255,255,.07), 0 10px 32px rgba(0,0,0,.5);
+  }
+  .il-nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(14px, calc(env(safe-area-inset-bottom, 0px) - 8px)); width: calc(100% - 48px); max-width: 360px; box-sizing: border-box; display: flex; padding: 4px; border-radius: 999px; z-index: 30; }
+  .il-tab { flex: 1; min-height: 54px; padding: 6px 0 5px !important; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #fff !important; transition: background .25s, transform .15s; }
+  .il-tab span { font-size: 11px; font-weight: 600; }
+  .il-tab.il-on { background: rgba(255,255,255,.15); color: #FF9F0A !important; }
+  .il-tab:active, .il-tap:active { transform: scale(.94); }
+  .il-tap { transition: transform .15s; }
+  .il-app ::-webkit-scrollbar { display: none; }
+  .il-edge { position: fixed; left: 0; right: 0; bottom: 0; height: calc(90px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(180deg, transparent, rgba(0,0,0,.85)); pointer-events: none; z-index: 10; }
+  .il-app { font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-transparency: reduce) { .il-glass { background: #2C2C2E; -webkit-backdrop-filter: none; backdrop-filter: none; } }
   #fallback { display:none; color:#F3F1EA; font-family:sans-serif; max-width:480px; margin:60px auto; padding:0 20px; line-height:1.5; }
 </style>
 </head>
@@ -438,29 +454,28 @@ const Pencil = (p) => /* @__PURE__ */ React.createElement(IconBase, { ...p }, /*
 const Clock = (p) => /* @__PURE__ */ React.createElement(IconBase, { ...p }, /* @__PURE__ */ React.createElement("circle", { cx: "12", cy: "12", r: "9" }), /* @__PURE__ */ React.createElement("path", { d: "M12 7v5l3 3" }));
 const { useState, useEffect, useMemo, useRef } = React;
 const C = {
-  bg: "#121316",
-  surface: "#1B1D22",
-  surfaceAlt: "#24272F",
-  surfaceHi: "#2C303A",
-  border: "#2E323B",
-  text: "#F3F1EA",
-  textSoft: "#9096A1",
-  textFaint: "#5C6270",
-  accent: "#E8A33D",
-  accentDim: "rgba(232,163,61,0.14)",
-  accentBorder: "rgba(232,163,61,0.35)",
-  steel: "#5B9BD1",
-  danger: "#D6564C",
-  dangerDim: "rgba(214,86,76,0.14)",
-  success: "#5FA86B"
+  bg: "#000000",
+  surface: "#1C1C1E",
+  surfaceAlt: "#2C2C2E",
+  surfaceHi: "#3A3A3C",
+  border: "rgba(255,255,255,0.07)",
+  text: "#FFFFFF",
+  textSoft: "#C7C7CC",
+  textFaint: "#98989F",
+  accent: "#FF9F0A",
+  accentDim: "rgba(255,159,10,0.16)",
+  accentBorder: "rgba(255,159,10,0.38)",
+  steel: "#0A84FF",
+  danger: "#FF453A",
+  dangerDim: "rgba(255,69,58,0.18)",
+  success: "#30D158"
 };
 const FONTS = `
-  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
   button, input { font-family: inherit; }
   button { color: inherit; font: inherit; background: none; border: none; cursor: pointer; }
   button:disabled { cursor: default; }
   button:focus-visible, input:focus-visible {
-    outline: 2px solid #E8A33D; outline-offset: 2px; border-radius: 6px;
+    outline: 2px solid #FF9F0A; outline-offset: 2px; border-radius: 6px;
   }
   @keyframes ilPop { 0% { transform: scale(1); } 45% { transform: scale(1.22); } 100% { transform: scale(1); } }
   @keyframes ilDot { 0% { transform: scale(0.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
@@ -472,16 +487,16 @@ const FONTS = `
   }
 `;
 const F = {
-  display: "'Bebas Neue', 'Inter', sans-serif",
-  body: "'Inter', sans-serif",
-  mono: "'JetBrains Mono', monospace"
+  display: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif",
+  body: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif",
+  mono: "ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif"
 };
 const MUSCLE_GROUPS = ["Brust", "R\xFCcken", "Beine", "Arme", "Schultern"];
 const GROUP_COLOR = {
-  Brust: "#E8A33D",
-  R\u00FCcken: "#5B9BD1",
-  Beine: "#6FBF73",
-  Arme: "#D6564C",
+  Brust: "#FF9F0A",
+  R\u00FCcken: "#409CFF",
+  Beine: "#30D158",
+  Arme: "#FF6961",
   Schultern: "#C77DD1"
 };
 // 13.11.2026: Umstellung auf funktionelles Training, neue Uebungen. Alte Liste siehe Backup/index-2026-11-13.html
@@ -586,8 +601,8 @@ const exportBackup = async () => {
   }
   try { await navigator.clipboard.writeText(text); return "Backup kopiert, jetzt in eine Notiz einf\u00fcgen"; } catch (e) { return "Backup fehlgeschlagen"; }
 };
-const boxStyle = () => ({ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 13, padding: 14, marginBottom: 16 });
-const btnStyle = (primary) => ({ flex: 1, background: primary ? C.accent : "transparent", color: primary ? C.bg : C.text, border: `1px solid ${primary ? C.accent : C.border}`, borderRadius: 9, padding: "10px 0", fontFamily: F.body, fontWeight: 700, fontSize: 13 });
+const boxStyle = () => ({ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 22, padding: 14, marginBottom: 16 });
+const btnStyle = (primary) => ({ flex: 1, background: primary ? C.accent : "transparent", color: primary ? C.bg : C.text, border: `1px solid ${primary ? C.accent : C.border}`, borderRadius: 999, padding: "10px 0", fontFamily: F.body, fontWeight: 700, fontSize: 13 });
 function BackupCard({ onToast }) {
   const h = React.createElement;
   return h("div", { style: boxStyle() },
@@ -661,7 +676,7 @@ function SyncCard({ onToast }) {
   const ready = validSyncUrl(saved.url) && !!saved.key;
   const field = (type, value, placeholder, name) => h("input", { type, value, placeholder, "data-testid": name, autoCapitalize: "off", autoCorrect: "off", autoComplete: "off", spellCheck: false,
     onChange: (e) => setCfg({ ...cfg, [name]: e.target.value }),
-    style: { width: "100%", background: C.surfaceAlt, border: `1px solid ${C.border}`, borderRadius: 9, color: C.text, fontSize: 16, padding: "10px 12px", marginTop: 8, outline: "none", boxSizing: "border-box" } });
+    style: { width: "100%", background: C.surfaceAlt, border: `1px solid ${C.border}`, borderRadius: 14, color: C.text, fontSize: 16, padding: "10px 12px", marginTop: 8, outline: "none", boxSizing: "border-box" } });
   const save = async () => {
     const next = { url: cfg.url.trim(), key: cfg.key.trim() };
     if (!validSyncUrl(next.url)) { onToast("Adresse muss mit /exec enden"); return; }
@@ -768,7 +783,7 @@ function GroupChip({ label, active, onClick, color }) {
   );
 }
 function StatCard({ label, value, unit, icon: Icon }) {
-  return /* @__PURE__ */ React.createElement("div", { style: { background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, padding: "14px 12px", flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6, marginBottom: 8 } }, /* @__PURE__ */ React.createElement(Icon, { size: 13, color: C.accent }), /* @__PURE__ */ React.createElement("span", { style: { fontFamily: F.body, fontSize: 11, color: C.textFaint, textTransform: "uppercase", letterSpacing: 0.4, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, label)), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.mono, fontSize: 22, fontWeight: 700, color: C.text, lineHeight: 1 } }, value, /* @__PURE__ */ React.createElement("span", { style: { fontSize: 12, color: C.textFaint, marginLeft: 3 } }, unit)));
+  return /* @__PURE__ */ React.createElement("div", { style: { background: C.surface, border: `1px solid ${C.border}`, borderRadius: 22, padding: "14px 12px", flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6, marginBottom: 8 } }, /* @__PURE__ */ React.createElement(Icon, { size: 13, color: C.accent }), /* @__PURE__ */ React.createElement("span", { style: { fontFamily: F.body, fontSize: 11, color: C.textFaint, letterSpacing: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, label)), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.mono, fontSize: 22, fontWeight: 700, color: C.text, lineHeight: 1 } }, value, /* @__PURE__ */ React.createElement("span", { style: { fontSize: 12, color: C.textFaint, marginLeft: 3 } }, unit)));
 }
 function PlateCheck({ done, onClick }) {
   const [justToggled, setJustToggled] = useState(false);
@@ -785,7 +800,7 @@ function PlateCheck({ done, onClick }) {
         width: 46,
         height: 46,
         padding: 0,
-        borderRadius: 11,
+        borderRadius: 14,
         flexShrink: 0,
         border: `1px solid ${done ? C.accent : C.border}`,
         background: done ? C.accent : C.surfaceAlt,
@@ -829,12 +844,12 @@ function HeroStat({ weekCount, weekVolume }) {
   return /* @__PURE__ */ React.createElement("div", { style: {
     background: `linear-gradient(135deg, ${C.surface} 0%, ${C.surfaceAlt} 100%)`,
     border: `1px solid ${C.accentBorder}`,
-    borderRadius: 18,
+    borderRadius: 26,
     padding: "20px 20px 18px",
     marginBottom: 12,
     position: "relative",
     overflow: "hidden"
-  } }, /* @__PURE__ */ React.createElement("div", { style: { position: "absolute", top: -30, right: -30, width: 120, height: 120, borderRadius: "50%", background: "radial-gradient(circle, rgba(232,163,61,0.16), transparent 70%)" } }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6, marginBottom: 6 } }, /* @__PURE__ */ React.createElement(Flame, { size: 14, color: C.accent }), /* @__PURE__ */ React.createElement("span", { style: { fontSize: 11.5, fontWeight: 700, color: C.textSoft, textTransform: "uppercase", letterSpacing: 0.5 } }, "Diese Woche")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "baseline", gap: 8 } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: F.display, fontSize: 52, color: C.text, lineHeight: 1 } }, weekCount), /* @__PURE__ */ React.createElement("span", { style: { fontSize: 14, color: C.textSoft, fontWeight: 600 } }, weekCount === 1 ? "Workout" : "Workouts")), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.mono, fontSize: 12.5, color: C.accent, marginTop: 4 } }, weekVolume, " kg bewegt"));
+  } }, /* @__PURE__ */ React.createElement("div", { style: { position: "absolute", top: -30, right: -30, width: 120, height: 120, borderRadius: "50%", background: "radial-gradient(circle, rgba(255,159,10,0.16), transparent 70%)" } }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6, marginBottom: 6 } }, /* @__PURE__ */ React.createElement(Flame, { size: 14, color: C.accent }), /* @__PURE__ */ React.createElement("span", { style: { fontSize: 11.5, fontWeight: 700, color: C.textSoft, letterSpacing: 0 } }, "Diese Woche")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "baseline", gap: 8 } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: F.display, fontWeight: 700, fontSize: 52, color: C.text, lineHeight: 1 } }, weekCount), /* @__PURE__ */ React.createElement("span", { style: { fontSize: 14, color: C.textSoft, fontWeight: 600 } }, weekCount === 1 ? "Workout" : "Workouts")), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.mono, fontSize: 12.5, color: C.accent, marginTop: 4 } }, weekVolume, " kg bewegt"));
 }
 function GroupBar({ group }) {
   return /* @__PURE__ */ React.createElement("div", { style: { width: 4, alignSelf: "stretch", borderRadius: 3, background: GROUP_COLOR[group], flexShrink: 0 } });
@@ -847,7 +862,7 @@ function PRDot(props) {
   }
   return /* @__PURE__ */ React.createElement("circle", { cx, cy, r: 3.5, fill: C.accent });
 }
-function SwipeToDelete({ children, onDelete, borderRadius = 14 }) {
+function SwipeToDelete({ children, onDelete, borderRadius = 22 }) {
   const REVEAL = 78;
   const [translateX, setTranslateX] = useState(0);
   const dragging = React.useRef(false);
@@ -922,13 +937,13 @@ function IntroScreen({ exiting }) {
     position: "absolute",
     inset: 0,
     zIndex: 50,
-    borderRadius: 18,
+    borderRadius: 26,
     background: C.bg,
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
     justifyContent: "center",
-    backgroundImage: "radial-gradient(circle at 50% 40%, rgba(232,163,61,0.1), transparent 60%)",
+    backgroundImage: "radial-gradient(circle at 50% 40%, rgba(255,159,10,0.1), transparent 60%)",
     opacity: exiting ? 0 : 1,
     transform: exiting ? "scale(1.04)" : "scale(1)",
     transition: "opacity .4s ease, transform .4s ease",
@@ -965,7 +980,7 @@ function IntroScreen({ exiting }) {
       fill: C.accent,
       style: { transformOrigin: "15px 15px", animation: "ilRingPop .5s cubic-bezier(.34,1.56,.64,1) .24s both, ilGlowPulse 1.6s ease-in-out .8s infinite" }
     }
-  )), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.display, fontSize: 34, letterSpacing: 2, color: C.text, marginTop: 18, animation: "ilTextUp .5s ease .38s both" } }, "IRON LOG"), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.body, fontSize: 11, letterSpacing: 1.5, textTransform: "uppercase", color: C.textFaint, marginTop: 6, animation: "ilTextUp .5s ease .48s both" } }, "Track. Progress. Repeat."));
+  )), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.display, fontWeight: 700, fontSize: 34, letterSpacing: -0.6, color: C.text, marginTop: 18, animation: "ilTextUp .5s ease .38s both" } }, "Iron Log"), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.body, fontSize: 11, letterSpacing: 1.5, textTransform: "uppercase", color: C.textFaint, marginTop: 6, animation: "ilTextUp .5s ease .48s both" } }, "Track. Progress. Repeat."));
 }
 function IronMark({ size = 26 }) {
   return /* @__PURE__ */ React.createElement("svg", { width: size, height: size, viewBox: "0 0 30 30", style: { flexShrink: 0 } }, /* @__PURE__ */ React.createElement("circle", { cx: "15", cy: "15", r: "13", fill: "none", stroke: C.accent, strokeWidth: "3" }), /* @__PURE__ */ React.createElement("circle", { cx: "15", cy: "15", r: "7.5", fill: "none", stroke: C.accent, strokeWidth: "2", opacity: "0.55" }), /* @__PURE__ */ React.createElement("circle", { cx: "15", cy: "15", r: "2.5", fill: C.accent }));
@@ -1419,12 +1434,12 @@ function App() {
     fontFamily: F.body,
     color: C.text,
     overflow: "hidden",
-    borderRadius: 18,
-    backgroundImage: "radial-gradient(circle at 20% 0%, rgba(232,163,61,0.05), transparent 45%)"
-  } }, /* @__PURE__ */ React.createElement("style", null, FONTS), showIntro && /* @__PURE__ */ React.createElement(IntroScreen, { exiting: introExiting }), view === "home" && /* @__PURE__ */ React.createElement("div", { style: { padding: "22px 18px 90px" } }, /* @__PURE__ */ React.createElement("div", { style: { marginBottom: 20 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8 } }, /* @__PURE__ */ React.createElement(IronMark, null), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.display, fontSize: 30, letterSpacing: 1.5, color: C.text, lineHeight: 1 } }, "IRON LOG")), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12.5, color: C.textFaint, marginTop: 3, marginLeft: 34 } }, fmtDateFull((/* @__PURE__ */ new Date()).toISOString()))), /* @__PURE__ */ React.createElement(HeroStat, { weekCount: stats.weekCount, weekVolume: stats.weekVolume }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 9, marginBottom: 24 } }, /* @__PURE__ */ React.createElement(StatCard, { label: "Workouts gesamt", value: stats.total, unit: "", icon: Trophy }), /* @__PURE__ */ React.createElement(StatCard, { label: "\xD8 Dauer", value: stats.avgDurationMin, unit: "min", icon: Clock })), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.body, fontWeight: 700, fontSize: 13.5, textTransform: "uppercase", letterSpacing: 0.5, color: C.textSoft, marginBottom: 10 } }, "Schnellstart"), plans.length === 0 ? /* @__PURE__ */ React.createElement("button", { onClick: openNewPlan, style: {
+    borderRadius: 26,
+    backgroundImage: "radial-gradient(circle at 20% 0%, rgba(255,159,10,0.09), transparent 42%)"
+  } }, /* @__PURE__ */ React.createElement("style", null, FONTS), showIntro && /* @__PURE__ */ React.createElement(IntroScreen, { exiting: introExiting }), showNav && React.createElement("div", { className: "il-edge", "aria-hidden": true }), view === "home" && /* @__PURE__ */ React.createElement("div", { style: { padding: "22px 18px 130px" } }, /* @__PURE__ */ React.createElement("div", { style: { marginBottom: 20 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8 } }, /* @__PURE__ */ React.createElement(IronMark, null), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.display, fontWeight: 700, fontSize: 34, letterSpacing: -0.6, color: C.text, lineHeight: 1 } }, "Iron Log")), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12.5, color: C.textFaint, marginTop: 3, marginLeft: 34 } }, fmtDateFull((/* @__PURE__ */ new Date()).toISOString()))), /* @__PURE__ */ React.createElement(HeroStat, { weekCount: stats.weekCount, weekVolume: stats.weekVolume }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 9, marginBottom: 24 } }, /* @__PURE__ */ React.createElement(StatCard, { label: "Workouts gesamt", value: stats.total, unit: "", icon: Trophy }), /* @__PURE__ */ React.createElement(StatCard, { label: "\xD8 Dauer", value: stats.avgDurationMin, unit: "min", icon: Clock })), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.body, fontWeight: 700, fontSize: 20, letterSpacing: -0.3, color: C.text, marginBottom: 10 } }, "Schnellstart"), plans.length === 0 ? /* @__PURE__ */ React.createElement("button", { onClick: openNewPlan, style: {
     width: "100%",
     border: `1.5px dashed ${C.border}`,
-    borderRadius: 14,
+    borderRadius: 22,
     padding: "18px",
     background: "transparent",
     color: C.textSoft,
@@ -1435,46 +1450,46 @@ function App() {
     justifyContent: "center",
     gap: 8,
     marginBottom: 26
-  } }, /* @__PURE__ */ React.createElement(Plus, { size: 16 }), " Ersten Plan erstellen") : /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 12, overflowX: "auto", paddingBottom: 6, marginBottom: 26, scrollSnapType: "x mandatory" } }, plans.map((p) => /* @__PURE__ */ React.createElement("div", { key: p.id, style: { minWidth: "82%", maxWidth: "82%", flexShrink: 0, scrollSnapAlign: "start", background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, padding: 16 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.body, fontWeight: 700, fontSize: 16, marginBottom: 4 } }, p.name), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: C.textFaint, marginBottom: 14 } }, p.exercises.length, " \xDCbungen"), /* @__PURE__ */ React.createElement("button", { onClick: () => startWorkout(p), style: {
+  } }, /* @__PURE__ */ React.createElement(Plus, { size: 16 }), " Ersten Plan erstellen") : /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 12, overflowX: "auto", scrollSnapType: "x mandatory", margin: "0 -18px 26px", padding: "0 18px 6px", scrollPadding: "0 18px" } }, plans.map((p) => /* @__PURE__ */ React.createElement("div", { key: p.id, style: { minWidth: "82%", maxWidth: "82%", flexShrink: 0, scrollSnapAlign: "start", background: C.surface, border: `1px solid ${C.border}`, borderRadius: 22, padding: 16 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.body, fontWeight: 700, fontSize: 16, marginBottom: 4 } }, p.name), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: C.textFaint, marginBottom: 14 } }, p.exercises.length, " \xDCbungen"), /* @__PURE__ */ React.createElement("button", { onClick: () => startWorkout(p), style: {
     width: "100%",
     background: C.accent,
     color: C.bg,
     border: "none",
-    borderRadius: 9,
-    padding: "10px 0",
+    borderRadius: 999,
+    padding: "13px 0",
     fontFamily: F.body,
-    fontWeight: 700,
-    fontSize: 13.5,
+    fontWeight: 600,
+    fontSize: 16,
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
     gap: 6
-  } }, /* @__PURE__ */ React.createElement(PlayCircle, { size: 15 }), " Start")))), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.body, fontWeight: 700, fontSize: 13.5, textTransform: "uppercase", letterSpacing: 0.5, color: C.textSoft, marginBottom: 10 } }, "Letzte Aktivit\xE4t"), recentSessions.length === 0 ? /* @__PURE__ */ React.createElement("div", { style: { fontSize: 13, color: C.textFaint } }, "Noch keine Workouts geloggt.") : recentSessions.map((s) => /* @__PURE__ */ React.createElement("div", { key: s.id, style: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: "11px 0", borderBottom: `1px solid ${C.border}` } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 13.5, fontWeight: 600 } }, s.planName), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 11.5, color: C.textFaint } }, fmtDate(s.date))), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.mono, fontSize: 13, color: C.accent } }, Math.round(sessionVolume(s)), " kg")))), view === "plans" && /* @__PURE__ */ React.createElement("div", { style: { padding: "22px 18px 90px" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.display, fontSize: 26, letterSpacing: 1 } }, "MEINE PL\xC4NE"), /* @__PURE__ */ React.createElement("button", { onClick: openNewPlan, style: { background: C.accent, border: "none", borderRadius: 9, width: 34, height: 34, display: "flex", alignItems: "center", justifyContent: "center" } }, /* @__PURE__ */ React.createElement(Plus, { size: 18, color: C.bg }))), plans.length === 0 && /* @__PURE__ */ React.createElement(EmptyState, { icon: ClipboardList, title: "Keine Pl\xE4ne", subtitle: "Erstelle deinen ersten Trainingsplan." }), plans.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 11, color: C.textFaint, marginBottom: 10 } }, "\u2190 Nach links wischen zum L\xF6schen"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 10 } }, plans.map((p) => {
+  } }, /* @__PURE__ */ React.createElement(PlayCircle, { size: 15 }), " Start")))), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.body, fontWeight: 700, fontSize: 20, letterSpacing: -0.3, color: C.text, marginBottom: 10 } }, "Letzte Aktivit\xE4t"), recentSessions.length === 0 ? /* @__PURE__ */ React.createElement("div", { style: { fontSize: 13, color: C.textFaint } }, "Noch keine Workouts geloggt.") : recentSessions.map((s) => /* @__PURE__ */ React.createElement("div", { key: s.id, style: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: "11px 0", borderBottom: `1px solid ${C.border}` } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 13.5, fontWeight: 600 } }, s.planName), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 11.5, color: C.textFaint } }, fmtDate(s.date))), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.mono, fontSize: 13, color: C.accent } }, Math.round(sessionVolume(s)), " kg")))), view === "plans" && /* @__PURE__ */ React.createElement("div", { style: { padding: "22px 18px 130px" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.display, fontWeight: 700, fontSize: 34, letterSpacing: -0.6 } }, "Meine Pl\xE4ne"), /* @__PURE__ */ React.createElement("button", { onClick: openNewPlan, "aria-label": "Neuer Plan", className: "il-tap", style: { background: C.accent, border: "none", borderRadius: 999, width: 44, height: 44, display: "flex", alignItems: "center", justifyContent: "center" } }, /* @__PURE__ */ React.createElement(Plus, { size: 18, color: C.bg }))), plans.length === 0 && /* @__PURE__ */ React.createElement(EmptyState, { icon: ClipboardList, title: "Keine Pl\xE4ne", subtitle: "Erstelle deinen ersten Trainingsplan." }), plans.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 11, color: C.textFaint, marginBottom: 10 } }, "\u2190 Nach links wischen zum L\xF6schen"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 10 } }, plans.map((p) => {
     const groups = Array.from(new Set(p.exercises.map((e) => e.group)));
-    return /* @__PURE__ */ React.createElement(SwipeToDelete, { key: p.id, onDelete: () => deletePlan(p.id) }, /* @__PURE__ */ React.createElement("div", { style: { background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, padding: 14 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "flex-start" } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { fontWeight: 700, fontSize: 15.5 } }, p.name), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 11.5, color: C.textFaint, marginTop: 2 } }, p.exercises.length, " \xDCbungen")), /* @__PURE__ */ React.createElement("button", { onClick: () => openEditPlan(p), style: { background: C.surfaceAlt, border: "none", borderRadius: 8, width: 30, height: 30, display: "flex", alignItems: "center", justifyContent: "center" } }, /* @__PURE__ */ React.createElement(Pencil, { size: 13, color: C.textSoft }))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 5, flexWrap: "wrap", margin: "10px 0 12px" } }, groups.map((g) => /* @__PURE__ */ React.createElement("span", { key: g, style: { fontSize: 10.5, fontWeight: 600, padding: "3px 8px", borderRadius: 999, background: `${GROUP_COLOR[g]}22`, color: GROUP_COLOR[g] } }, g))), /* @__PURE__ */ React.createElement("button", { onClick: () => startWorkout(p), style: {
+    return /* @__PURE__ */ React.createElement(SwipeToDelete, { key: p.id, onDelete: () => deletePlan(p.id) }, /* @__PURE__ */ React.createElement("div", { style: { background: C.surface, border: `1px solid ${C.border}`, borderRadius: 22, padding: 14 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "flex-start" } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { fontWeight: 700, fontSize: 15.5 } }, p.name), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 11.5, color: C.textFaint, marginTop: 2 } }, p.exercises.length, " \xDCbungen")), /* @__PURE__ */ React.createElement("button", { onClick: () => openEditPlan(p), "aria-label": "Plan bearbeiten", className: "il-tap", style: { background: C.surfaceAlt, border: "none", borderRadius: 999, width: 44, height: 44, display: "flex", alignItems: "center", justifyContent: "center" } }, /* @__PURE__ */ React.createElement(Pencil, { size: 17, color: C.text }))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 5, flexWrap: "wrap", margin: "10px 0 12px" } }, groups.map((g) => /* @__PURE__ */ React.createElement("span", { key: g, style: { fontSize: 10.5, fontWeight: 600, padding: "3px 8px", borderRadius: 999, background: `${GROUP_COLOR[g]}22`, color: GROUP_COLOR[g] } }, g))), /* @__PURE__ */ React.createElement("button", { onClick: () => startWorkout(p), style: {
       width: "100%",
       background: C.accent,
       color: C.bg,
       border: "none",
-      borderRadius: 9,
-      padding: "9px 0",
+      borderRadius: 999,
+      padding: "13px 0",
       fontFamily: F.body,
-      fontWeight: 700,
-      fontSize: 13,
+      fontWeight: 600,
+      fontSize: 16,
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
       gap: 6
     } }, /* @__PURE__ */ React.createElement(PlayCircle, { size: 15 }), " Workout starten")));
-  }))), view === "editor" && editingPlan && /* @__PURE__ */ React.createElement("div", { className: "il-scroll", style: { padding: "20px 18px 30px", maxHeight: 640, overflowY: "auto" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10, marginBottom: 18 } }, /* @__PURE__ */ React.createElement("button", { onClick: () => setView("plans"), style: { background: "none", border: "none" } }, /* @__PURE__ */ React.createElement(ArrowLeft, { size: 20, color: C.textSoft })), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.display, fontSize: 22, letterSpacing: 1 } }, editingPlan.id ? "PLAN BEARBEITEN" : "NEUER PLAN")), /* @__PURE__ */ React.createElement(
+  }))), view === "editor" && editingPlan && /* @__PURE__ */ React.createElement("div", { className: "il-scroll", style: { padding: "20px 18px 30px", maxHeight: 640, overflowY: "auto" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10, marginBottom: 18 } }, /* @__PURE__ */ React.createElement("button", { onClick: () => setView("plans"), "aria-label": "Zur\xFCck", className: "il-glass il-tap", style: { borderRadius: 999, width: 44, height: 44, padding: 0, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" } }, /* @__PURE__ */ React.createElement(ArrowLeft, { size: 20, color: C.textSoft })), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.display, fontWeight: 700, fontSize: 24, letterSpacing: -0.6 } }, editingPlan.id ? "Plan bearbeiten" : "Neuer Plan")), /* @__PURE__ */ React.createElement(
     "input",
     {
       value: editingPlan.name,
       placeholder: "Name des Plans (z.B. Push Day)",
       onChange: (e) => setEditingPlan((p) => ({ ...p, name: e.target.value })),
-      style: { width: "100%", boxSizing: "border-box", background: C.surfaceAlt, border: `1px solid ${C.border}`, borderRadius: 10, padding: "12px 14px", color: C.text, fontSize: 14.5, fontFamily: F.body, marginBottom: 18, outline: "none" }
+      style: { width: "100%", boxSizing: "border-box", background: C.surfaceAlt, border: `1px solid ${C.border}`, borderRadius: 14, padding: "12px 14px", color: C.text, fontSize: 14.5, fontFamily: F.body, marginBottom: 18, outline: "none" }
     }
-  ), editingPlan.exercises.length > 0 && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12.5, fontWeight: 700, color: C.textSoft, textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 8 } }, "Ausgew\xE4hlt (", editingPlan.exercises.length, ")"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 8, marginBottom: 20 } }, editingPlan.exercises.map((ex) => /* @__PURE__ */ React.createElement("div", { key: ex.exerciseId, style: { background: C.accentDim, border: `1px solid ${C.accentBorder}`, borderRadius: 12, padding: "10px 12px 10px 0", display: "flex", alignItems: "stretch", gap: 10, overflow: "hidden" } }, /* @__PURE__ */ React.createElement(GroupBar, { group: ex.group }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 10 } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 13.5, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, ex.name), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 10.5, color: GROUP_COLOR[ex.group] } }, ex.group)), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 5 } }, /* @__PURE__ */ React.createElement(
+  ), editingPlan.exercises.length > 0 && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12.5, fontWeight: 700, color: C.textSoft, letterSpacing: 0, marginBottom: 8 } }, "Ausgew\xE4hlt (", editingPlan.exercises.length, ")"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 8, marginBottom: 20 } }, editingPlan.exercises.map((ex) => /* @__PURE__ */ React.createElement("div", { key: ex.exerciseId, style: { background: C.accentDim, border: `1px solid ${C.accentBorder}`, borderRadius: 18, padding: "10px 12px 10px 0", display: "flex", alignItems: "stretch", gap: 10, overflow: "hidden" } }, /* @__PURE__ */ React.createElement(GroupBar, { group: ex.group }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 10 } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 13.5, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, ex.name), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 10.5, color: GROUP_COLOR[ex.group] } }, ex.group)), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 5 } }, /* @__PURE__ */ React.createElement(
     "input",
     {
       type: "number",
@@ -1482,7 +1497,7 @@ function App() {
       onChange: (e) => updateEditorExercise(ex.exerciseId, "targetSets", Number(e.target.value)),
       style: { width: 34, textAlign: "center", background: C.surfaceAlt, border: `1px solid ${C.border}`, borderRadius: 6, color: C.text, fontFamily: F.mono, fontSize: 13, padding: "4px 0" }
     }
-  ), /* @__PURE__ */ React.createElement("span", { style: { fontSize: 10.5, color: C.textFaint } }, "S\xE4tze")), /* @__PURE__ */ React.createElement("button", { onClick: () => toggleExerciseInEditor({ id: ex.exerciseId }) }, /* @__PURE__ */ React.createElement(X, { size: 15, color: C.textFaint }))))))), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12.5, fontWeight: 700, color: C.textSoft, textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 8 } }, "\xDCbung hinzuf\xFCgen"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, overflowX: "auto", paddingBottom: 8, marginBottom: 10 } }, /* @__PURE__ */ React.createElement(GroupChip, { label: "Alle", active: editorFilter === "Alle", onClick: () => setEditorFilter("Alle") }), MUSCLE_GROUPS.map((g) => /* @__PURE__ */ React.createElement(GroupChip, { key: g, label: g, color: GROUP_COLOR[g], active: editorFilter === g, onClick: () => setEditorFilter(g) }))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 6, marginBottom: 24 } }, allExercises.filter((ex) => editorFilter === "Alle" || ex.group === editorFilter).map((ex) => {
+  ), /* @__PURE__ */ React.createElement("span", { style: { fontSize: 10.5, color: C.textFaint } }, "S\xE4tze")), /* @__PURE__ */ React.createElement("button", { onClick: () => toggleExerciseInEditor({ id: ex.exerciseId }) }, /* @__PURE__ */ React.createElement(X, { size: 15, color: C.textFaint }))))))), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12.5, fontWeight: 700, color: C.textSoft, letterSpacing: 0, marginBottom: 8 } }, "\xDCbung hinzuf\xFCgen"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, overflowX: "auto", paddingBottom: 8, marginBottom: 10 } }, /* @__PURE__ */ React.createElement(GroupChip, { label: "Alle", active: editorFilter === "Alle", onClick: () => setEditorFilter("Alle") }), MUSCLE_GROUPS.map((g) => /* @__PURE__ */ React.createElement(GroupChip, { key: g, label: g, color: GROUP_COLOR[g], active: editorFilter === g, onClick: () => setEditorFilter(g) }))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 6, marginBottom: 24 } }, allExercises.filter((ex) => editorFilter === "Alle" || ex.group === editorFilter).map((ex) => {
     const selected = editingPlan.exercises.some((x) => x.exerciseId === ex.id);
     return /* @__PURE__ */ React.createElement("button", { key: ex.id, onClick: () => toggleExerciseInEditor(ex), style: {
       display: "flex",
@@ -1493,23 +1508,23 @@ function App() {
       overflow: "hidden",
       background: selected ? C.accentDim : C.surface,
       border: `1px solid ${selected ? C.accentBorder : C.border}`,
-      borderRadius: 11,
+      borderRadius: 14,
       padding: "11px 13px 11px 0",
       textAlign: "left",
       color: C.text,
       font: "inherit"
     } }, /* @__PURE__ */ React.createElement(GroupBar, { group: ex.group }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, display: "flex", alignItems: "center", justifyContent: "space-between" } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 13.5, fontWeight: 600, color: C.text, lineHeight: 1.3, marginBottom: 3 } }, ex.name), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 10.5, color: GROUP_COLOR[ex.group], lineHeight: 1.3 } }, ex.group)), selected ? /* @__PURE__ */ React.createElement(Check, { size: 16, color: C.accent }) : /* @__PURE__ */ React.createElement(Plus, { size: 16, color: C.textFaint })));
-  })), /* @__PURE__ */ React.createElement("div", { style: { marginBottom: 24 } }, !showNewEx ? /* @__PURE__ */ React.createElement("button", { onClick: () => setShowNewEx(true), "data-testid": "new-ex-open", style: { width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: "transparent", border: `1px dashed ${C.accentBorder}`, borderRadius: 11, padding: "12px 0", color: C.accent, fontFamily: F.body, fontWeight: 700, fontSize: 13.5 } }, /* @__PURE__ */ React.createElement(Plus, { size: 15, color: C.accent }), "Eigene \u00dcbung anlegen") : /* @__PURE__ */ React.createElement("div", { style: { background: C.surface, border: `1px solid ${C.accentBorder}`, borderRadius: 12, padding: 14 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12.5, fontWeight: 700, color: C.textSoft, textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 10 } }, "Neue \u00dcbung"), /* @__PURE__ */ React.createElement("input", { type: "text", value: newExName, onChange: (e) => setNewExName(e.target.value), placeholder: "Name der \u00dcbung", maxLength: 40, "data-testid": "new-ex-name", style: { width: "100%", boxSizing: "border-box", background: C.surfaceAlt, border: `1px solid ${C.border}`, borderRadius: 9, color: C.text, fontFamily: F.body, fontSize: 14, padding: "10px 12px", marginBottom: 10 } }), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 11, color: C.textFaint, marginBottom: 6 } }, "Muskelgruppe"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, overflowX: "auto", paddingBottom: 8, marginBottom: 6 } }, MUSCLE_GROUPS.map((g) => /* @__PURE__ */ React.createElement(GroupChip, { key: g, label: g, color: GROUP_COLOR[g], active: newExGroup === g, onClick: () => setNewExGroup(g) }))), /* @__PURE__ */ React.createElement("label", { style: { display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: C.textSoft, marginBottom: 12 } }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: newExAssisted, onChange: (e) => setNewExAssisted(e.target.checked), "data-testid": "new-ex-assisted" }), "Assistiert (Gegengewicht, z. B. Dips-Maschine)"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 10 } }, /* @__PURE__ */ React.createElement("button", { onClick: () => { setShowNewEx(false); setNewExName(""); setNewExAssisted(false); }, style: { flex: 1, background: C.surfaceAlt, border: `1px solid ${C.border}`, borderRadius: 10, padding: "11px 0", color: C.textSoft, fontFamily: F.body, fontWeight: 700, fontSize: 13 } }, "Abbrechen"), /* @__PURE__ */ React.createElement("button", { onClick: addCustomExercise, disabled: !newExName.trim(), "data-testid": "new-ex-save", style: { flex: 2, background: newExName.trim() ? C.accent : C.surfaceHi, border: "none", borderRadius: 10, padding: "11px 0", color: newExName.trim() ? C.bg : C.textFaint, fontFamily: F.body, fontWeight: 700, fontSize: 13 } }, "Anlegen"))), customExercises.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: 14 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 11, color: C.textFaint, marginBottom: 6 } }, "Eigene \u00dcbungen"), customExercises.map((ex) => /* @__PURE__ */ React.createElement("div", { key: ex.id, style: { display: "flex", alignItems: "center", justifyContent: "space-between", background: C.surface, border: `1px solid ${C.border}`, borderRadius: 9, padding: "8px 12px", marginBottom: 6 } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: 13, color: C.text } }, ex.name, " ", /* @__PURE__ */ React.createElement("span", { style: { fontSize: 10.5, color: GROUP_COLOR[ex.group] } }, ex.group)), /* @__PURE__ */ React.createElement("button", { onClick: () => removeCustomExercise(ex.id), "aria-label": "Eigene \u00dcbung l\u00f6schen", "data-testid": "new-ex-delete", style: { background: "transparent", border: "none", padding: 4 } }, /* @__PURE__ */ React.createElement(X, { size: 14, color: C.textFaint })))))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 10 } }, /* @__PURE__ */ React.createElement("button", { onClick: () => setView("plans"), style: { flex: 1, background: C.surfaceAlt, border: `1px solid ${C.border}`, borderRadius: 11, padding: "13px 0", color: C.textSoft, fontFamily: F.body, fontWeight: 700, fontSize: 13.5 } }, "Abbrechen"), /* @__PURE__ */ React.createElement("button", { onClick: savePlan, disabled: !editingPlan.name.trim() || editingPlan.exercises.length === 0, style: {
+  })), /* @__PURE__ */ React.createElement("div", { style: { marginBottom: 24 } }, !showNewEx ? /* @__PURE__ */ React.createElement("button", { onClick: () => setShowNewEx(true), "data-testid": "new-ex-open", style: { width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: "transparent", border: `1px dashed ${C.accentBorder}`, borderRadius: 14, padding: "12px 0", color: C.accent, fontFamily: F.body, fontWeight: 700, fontSize: 13.5 } }, /* @__PURE__ */ React.createElement(Plus, { size: 15, color: C.accent }), "Eigene \u00dcbung anlegen") : /* @__PURE__ */ React.createElement("div", { style: { background: C.surface, border: `1px solid ${C.accentBorder}`, borderRadius: 18, padding: 14 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12.5, fontWeight: 700, color: C.textSoft, letterSpacing: 0, marginBottom: 10 } }, "Neue \u00dcbung"), /* @__PURE__ */ React.createElement("input", { type: "text", value: newExName, onChange: (e) => setNewExName(e.target.value), placeholder: "Name der \u00dcbung", maxLength: 40, "data-testid": "new-ex-name", style: { width: "100%", boxSizing: "border-box", background: C.surfaceAlt, border: `1px solid ${C.border}`, borderRadius: 14, color: C.text, fontFamily: F.body, fontSize: 14, padding: "10px 12px", marginBottom: 10 } }), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 11, color: C.textFaint, marginBottom: 6 } }, "Muskelgruppe"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, overflowX: "auto", paddingBottom: 8, marginBottom: 6 } }, MUSCLE_GROUPS.map((g) => /* @__PURE__ */ React.createElement(GroupChip, { key: g, label: g, color: GROUP_COLOR[g], active: newExGroup === g, onClick: () => setNewExGroup(g) }))), /* @__PURE__ */ React.createElement("label", { style: { display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: C.textSoft, marginBottom: 12 } }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: newExAssisted, onChange: (e) => setNewExAssisted(e.target.checked), "data-testid": "new-ex-assisted" }), "Assistiert (Gegengewicht, z. B. Dips-Maschine)"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 10 } }, /* @__PURE__ */ React.createElement("button", { onClick: () => { setShowNewEx(false); setNewExName(""); setNewExAssisted(false); }, style: { flex: 1, background: C.surfaceAlt, border: `1px solid ${C.border}`, borderRadius: 14, padding: "11px 0", color: C.textSoft, fontFamily: F.body, fontWeight: 700, fontSize: 13 } }, "Abbrechen"), /* @__PURE__ */ React.createElement("button", { onClick: addCustomExercise, disabled: !newExName.trim(), "data-testid": "new-ex-save", style: { flex: 2, background: newExName.trim() ? C.accent : C.surfaceHi, border: "none", borderRadius: 14, padding: "11px 0", color: newExName.trim() ? C.bg : C.textFaint, fontFamily: F.body, fontWeight: 700, fontSize: 13 } }, "Anlegen"))), customExercises.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: 14 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 11, color: C.textFaint, marginBottom: 6 } }, "Eigene \u00dcbungen"), customExercises.map((ex) => /* @__PURE__ */ React.createElement("div", { key: ex.id, style: { display: "flex", alignItems: "center", justifyContent: "space-between", background: C.surface, border: `1px solid ${C.border}`, borderRadius: 18, padding: "8px 12px", marginBottom: 6 } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: 13, color: C.text } }, ex.name, " ", /* @__PURE__ */ React.createElement("span", { style: { fontSize: 10.5, color: GROUP_COLOR[ex.group] } }, ex.group)), /* @__PURE__ */ React.createElement("button", { onClick: () => removeCustomExercise(ex.id), "aria-label": "Eigene \u00dcbung l\u00f6schen", "data-testid": "new-ex-delete", style: { background: "transparent", border: "none", padding: 4 } }, /* @__PURE__ */ React.createElement(X, { size: 14, color: C.textFaint })))))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 10 } }, /* @__PURE__ */ React.createElement("button", { onClick: () => setView("plans"), style: { flex: 1, background: C.surfaceAlt, border: `1px solid ${C.border}`, borderRadius: 14, padding: "13px 0", color: C.textSoft, fontFamily: F.body, fontWeight: 700, fontSize: 13.5 } }, "Abbrechen"), /* @__PURE__ */ React.createElement("button", { onClick: savePlan, disabled: !editingPlan.name.trim() || editingPlan.exercises.length === 0, style: {
     flex: 2,
     background: !editingPlan.name.trim() || editingPlan.exercises.length === 0 ? C.surfaceHi : C.accent,
     border: "none",
-    borderRadius: 11,
+    borderRadius: 14,
     padding: "13px 0",
     color: !editingPlan.name.trim() || editingPlan.exercises.length === 0 ? C.textFaint : C.bg,
     fontFamily: F.body,
     fontWeight: 700,
     fontSize: 13.5
-  } }, "Plan speichern"))), view === "workout" && activeSession && /* @__PURE__ */ React.createElement("div", { className: "il-scroll", style: { padding: "20px 18px 110px", maxHeight: 640, overflowY: "auto" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 18 } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.display, fontSize: 24, letterSpacing: 1 } }, activeSession.planName.toUpperCase()), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 5 } }, /* @__PURE__ */ React.createElement(Clock, { size: 12, color: C.accent }), /* @__PURE__ */ React.createElement("span", { style: { fontFamily: F.mono, fontSize: 13, color: C.accent, fontWeight: 600 } }, fmtDuration(elapsedSeconds)))), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowCancelConfirm(true), style: { background: C.dangerDim, border: "none", borderRadius: 9, width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center" } }, /* @__PURE__ */ React.createElement(X, { size: 16, color: C.danger }))), showCancelConfirm && /* @__PURE__ */ React.createElement("div", { style: { background: C.surface, border: `1px solid ${C.danger}`, borderRadius: 12, padding: 14, marginBottom: 16 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 13, marginBottom: 10 } }, "Workout wirklich abbrechen? Nichts wird gespeichert."), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8 } }, /* @__PURE__ */ React.createElement("button", { onClick: () => setShowCancelConfirm(false), style: { flex: 1, background: C.surfaceAlt, border: "none", borderRadius: 8, padding: "9px 0", color: C.text, fontSize: 12.5, fontWeight: 700 } }, "Weiter"), /* @__PURE__ */ React.createElement("button", { onClick: cancelWorkout, style: { flex: 1, background: C.danger, border: "none", borderRadius: 8, padding: "9px 0", color: "#fff", fontSize: 12.5, fontWeight: 700 } }, "Abbrechen"))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 14 } }, activeSession.entries.map((ex, eIdx) => /* @__PURE__ */ React.createElement(SwipeToDelete, { key: ex.exerciseId, onDelete: () => removeExerciseFromSession(eIdx) }, /* @__PURE__ */ React.createElement("div", { style: { background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, padding: "14px 14px 14px 12px", display: "flex", gap: 12 } }, /* @__PURE__ */ React.createElement(GroupBar, { group: ex.group }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8, marginBottom: 4 } }, /* @__PURE__ */ React.createElement("div", { style: { fontWeight: 700, fontSize: 14.5 } }, ex.name), ex.assisted && /* @__PURE__ */ React.createElement("span", { style: { fontSize: 9.5, fontWeight: 700, color: C.steel, background: `${C.steel}22`, borderRadius: 999, padding: "2px 7px" } }, "\u2212KG Unterst\xFCtzung")), ex.lastSets && ex.lastSets.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 5, marginBottom: 6 } }, /* @__PURE__ */ React.createElement(HistoryIcon, { size: 11, color: C.textFaint }), /* @__PURE__ */ React.createElement("span", { style: { fontSize: 12, color: C.textFaint } }, "Letztes Mal (", fmtDate(ex.lastDate), "): ", ex.lastSets.map((st) => `${st.weight || 0}kg\xD7${st.reps || 0}`).join(", "))), /* @__PURE__ */ React.createElement("div", { className: "il-row il-head" }, /* @__PURE__ */ React.createElement("span", null), /* @__PURE__ */ React.createElement("span", { style: { fontSize: 11.5, color: C.textFaint, textAlign: "center" } }, ex.assisted ? "\u2212KG" : "KG"), /* @__PURE__ */ React.createElement("span", { style: { fontSize: 11.5, color: C.textFaint, textAlign: "center" } }, "WDH"), /* @__PURE__ */ React.createElement("span", null), /* @__PURE__ */ React.createElement("span", null)), ex.sets.map((st, sIdx) => {
+  } }, "Plan speichern"))), view === "workout" && activeSession && /* @__PURE__ */ React.createElement("div", { className: "il-scroll", style: { padding: "20px 18px 110px", maxHeight: 640, overflowY: "auto" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 18 } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.display, fontWeight: 700, fontSize: 30, letterSpacing: -0.6 } }, activeSession.planName), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 5 } }, /* @__PURE__ */ React.createElement(Clock, { size: 12, color: C.accent }), /* @__PURE__ */ React.createElement("span", { style: { fontFamily: F.mono, fontSize: 13, color: C.accent, fontWeight: 600 } }, fmtDuration(elapsedSeconds)))), /* @__PURE__ */ React.createElement("button", { onClick: () => setShowCancelConfirm(true), "aria-label": "Workout abbrechen", className: "il-tap", style: { background: C.dangerDim, border: "none", borderRadius: 999, width: 44, height: 44, display: "flex", alignItems: "center", justifyContent: "center" } }, /* @__PURE__ */ React.createElement(X, { size: 16, color: C.danger }))), showCancelConfirm && /* @__PURE__ */ React.createElement("div", { style: { background: C.surface, border: `1px solid ${C.danger}`, borderRadius: 18, padding: 14, marginBottom: 16 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 13, marginBottom: 10 } }, "Workout wirklich abbrechen? Nichts wird gespeichert."), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8 } }, /* @__PURE__ */ React.createElement("button", { onClick: () => setShowCancelConfirm(false), style: { flex: 1, background: C.surfaceAlt, border: "none", borderRadius: 999, padding: "9px 0", color: C.text, fontSize: 12.5, fontWeight: 700 } }, "Weiter"), /* @__PURE__ */ React.createElement("button", { onClick: cancelWorkout, style: { flex: 1, background: C.danger, border: "none", borderRadius: 999, padding: "9px 0", color: "#fff", fontSize: 12.5, fontWeight: 700 } }, "Abbrechen"))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 14 } }, activeSession.entries.map((ex, eIdx) => /* @__PURE__ */ React.createElement(SwipeToDelete, { key: ex.exerciseId, onDelete: () => removeExerciseFromSession(eIdx) }, /* @__PURE__ */ React.createElement("div", { style: { background: C.surface, border: `1px solid ${C.border}`, borderRadius: 22, padding: "14px 14px 14px 12px", display: "flex", gap: 12 } }, /* @__PURE__ */ React.createElement(GroupBar, { group: ex.group }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8, marginBottom: 4 } }, /* @__PURE__ */ React.createElement("div", { style: { fontWeight: 700, fontSize: 14.5 } }, ex.name), ex.assisted && /* @__PURE__ */ React.createElement("span", { style: { fontSize: 9.5, fontWeight: 700, color: C.steel, background: `${C.steel}22`, borderRadius: 999, padding: "2px 7px" } }, "\u2212KG Unterst\xFCtzung")), ex.lastSets && ex.lastSets.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 5, marginBottom: 6 } }, /* @__PURE__ */ React.createElement(HistoryIcon, { size: 11, color: C.textFaint }), /* @__PURE__ */ React.createElement("span", { style: { fontSize: 12, color: C.textFaint } }, "Letztes Mal (", fmtDate(ex.lastDate), "): ", ex.lastSets.map((st) => `${st.weight || 0}kg\xD7${st.reps || 0}`).join(", "))), /* @__PURE__ */ React.createElement("div", { className: "il-row il-head" }, /* @__PURE__ */ React.createElement("span", null), /* @__PURE__ */ React.createElement("span", { style: { fontSize: 11.5, color: C.textFaint, textAlign: "center" } }, ex.assisted ? "\u2212KG" : "KG"), /* @__PURE__ */ React.createElement("span", { style: { fontSize: 11.5, color: C.textFaint, textAlign: "center" } }, "WDH"), /* @__PURE__ */ React.createElement("span", null), /* @__PURE__ */ React.createElement("span", null)), ex.sets.map((st, sIdx) => {
     const lastSet = ex.lastSets ? ex.lastSets[sIdx] : null;
     return /* @__PURE__ */ React.createElement("div", { key: sIdx, className: "il-row" + (st.done ? " il-done" : "") }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: F.mono, fontSize: 13, color: C.textFaint, textAlign: "center" } }, sIdx + 1), /* @__PURE__ */ React.createElement("div", null, ex.assisted ? /* @__PURE__ */ React.createElement("div", { style: { position: "relative" } }, /* @__PURE__ */ React.createElement("span", { style: { position: "absolute", left: 9, top: "50%", transform: "translateY(-50%)", color: C.steel, fontFamily: F.mono, fontWeight: 700, fontSize: 15, pointerEvents: "none" } }, "\u2212"), /* @__PURE__ */ React.createElement(
       "input",
@@ -1523,34 +1538,32 @@ function App() {
           updateSet(eIdx, sIdx, "weight", v === "" ? "" : String(-Math.abs(Number(v))));
         },
         placeholder: lastSet ? String(Math.abs(Number(lastSet.weight) || 0)) : "0",
-        style: { width: "100%", background: C.surfaceAlt, border: `1px solid ${C.border}`, borderRadius: 9, color: C.text, fontFamily: F.mono, fontSize: 16, fontWeight: 600, textAlign: "center", padding: "9px 4px 9px 18px", outline: "none" }
+        style: { width: "100%", background: C.surfaceAlt, border: `1px solid ${C.border}`, borderRadius: 14, color: C.text, fontFamily: F.mono, fontSize: 16, fontWeight: 600, textAlign: "center", padding: "9px 4px 9px 18px", outline: "none" }
       }
     )) : /* @__PURE__ */ React.createElement(NumField, { value: st.weight, onChange: (v) => updateSet(eIdx, sIdx, "weight", v), placeholder: lastSet ? String(lastSet.weight || 0) : "0" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(NumField, { value: st.reps, onChange: (v) => updateSet(eIdx, sIdx, "reps", v), placeholder: lastSet ? String(lastSet.reps || 0) : "0" })), /* @__PURE__ */ React.createElement(PlateCheck, { done: st.done, onClick: () => {
       const newDone = !st.done;
       updateSet(eIdx, sIdx, "done", newDone);
       if (newDone) startRestTimer(REST_DURATION);
     } }), ex.sets.length > 1 ? /* @__PURE__ */ React.createElement("button", { onClick: () => removeSet(eIdx, sIdx), "aria-label": "Satz entfernen", style: { background: "none", border: "none", padding: 0, height: 46, display: "flex", alignItems: "center", justifyContent: "center" } }, /* @__PURE__ */ React.createElement(X, { size: 16, color: C.textFaint })) : /* @__PURE__ */ React.createElement("span", null));
-  }), /* @__PURE__ */ React.createElement("button", { onClick: () => addSet(eIdx), style: { marginLeft: 24, padding: 0, minHeight: 36, background: "none", border: "none", color: C.accent, fontSize: 13.5, fontWeight: 700, display: "flex", alignItems: "center", gap: 4 } }, /* @__PURE__ */ React.createElement(Plus, { size: 13 }), " Satz")))))), activeSession.entries.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 10.5, color: C.textFaint, textAlign: "center", marginTop: 10 } }, "\u2190 \xDCbung nach links wischen, um sie nur heute zu \xFCberspringen"), restRemaining !== null && /* @__PURE__ */ React.createElement("div", { className: "il-rest", style: {
+  }), /* @__PURE__ */ React.createElement("button", { onClick: () => addSet(eIdx), style: { marginLeft: 24, padding: 0, minHeight: 36, background: "none", border: "none", color: C.accent, fontSize: 13.5, fontWeight: 700, display: "flex", alignItems: "center", gap: 4 } }, /* @__PURE__ */ React.createElement(Plus, { size: 13 }), " Satz")))))), activeSession.entries.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 10.5, color: C.textFaint, textAlign: "center", marginTop: 10 } }, "\u2190 \xDCbung nach links wischen, um sie nur heute zu \xFCberspringen"), restRemaining !== null && /* @__PURE__ */ React.createElement("div", { className: "il-rest" + (restFinished ? "" : " il-glass"), style: {
     position: "sticky",
     bottom: 8,
     marginTop: 16,
     zIndex: 5,
-    background: restFinished ? C.accent : C.surfaceHi,
-    border: `1px solid ${restFinished ? C.accent : C.accentBorder}`,
-    borderRadius: 14,
-    padding: "12px 14px",
+    ...(restFinished ? { background: C.accent } : {}),
+    borderRadius: 999,
+    padding: "10px 10px 10px 20px",
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 10,
-    boxShadow: "0 8px 24px rgba(0,0,0,0.35)",
     animation: restFinished ? "ilPop .4s ease-out" : "none"
-  } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10 } }, /* @__PURE__ */ React.createElement(Clock, { size: 18, color: restFinished ? C.bg : C.accent }), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 10.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.4, color: restFinished ? C.bg : C.textSoft } }, restFinished ? "Pause vorbei!" : "Satzpause"), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.mono, fontSize: 22, fontWeight: 700, color: restFinished ? C.bg : C.text, lineHeight: 1 } }, fmtDuration(restRemaining)))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6 } }, /* @__PURE__ */ React.createElement("button", { onClick: stopRestTimer, style: { background: restFinished ? "rgba(0,0,0,0.15)" : C.surfaceAlt, borderRadius: 8, padding: "8px 11px", fontSize: 11.5, fontWeight: 700, color: restFinished ? C.bg : C.text } }, restFinished ? "OK" : "Skip"))), /* @__PURE__ */ React.createElement("button", { onClick: finishWorkout, style: {
+  } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10 } }, /* @__PURE__ */ React.createElement(Clock, { size: 18, color: restFinished ? C.bg : C.accent }), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 10.5, fontWeight: 700, letterSpacing: 0, color: restFinished ? C.bg : C.text } }, restFinished ? "Pause vorbei!" : "Satzpause"), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.mono, fontSize: 22, fontWeight: 700, color: restFinished ? C.bg : C.text, lineHeight: 1 } }, fmtDuration(restRemaining)))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6 } }, /* @__PURE__ */ React.createElement("button", { onClick: stopRestTimer, style: { background: restFinished ? "rgba(0,0,0,0.15)" : "rgba(255,255,255,0.16)", borderRadius: 999, minHeight: 44, padding: "0 20px", fontSize: 15, fontWeight: 700, color: restFinished ? C.bg : C.text } }, restFinished ? "OK" : "Skip"))), /* @__PURE__ */ React.createElement("button", { onClick: finishWorkout, style: {
     width: "100%",
     marginTop: 20,
     background: C.accent,
     border: "none",
-    borderRadius: 12,
+    borderRadius: 999,
     padding: "15px 0",
     color: C.bg,
     fontFamily: F.body,
@@ -1560,9 +1573,9 @@ function App() {
     alignItems: "center",
     justifyContent: "center",
     gap: 8
-  } }, /* @__PURE__ */ React.createElement(Check, { size: 17 }), " Workout beenden")), view === "history" && /* @__PURE__ */ React.createElement("div", { style: { padding: "22px 18px 90px" } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.display, fontSize: 26, letterSpacing: 1, marginBottom: 18 } }, "VERLAUF"), React.createElement(SyncCard, { onToast: setToast }), React.createElement(BackupCard, { onToast: setToast }), sessions.length === 0 && /* @__PURE__ */ React.createElement(EmptyState, { icon: HistoryIcon, title: "Noch keine Historie", subtitle: "Beende dein erstes Workout, um es hier zu sehen." }), sessions.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 11, color: C.textFaint, marginBottom: 10 } }, "\u2190 Nach links wischen zum L\xF6schen"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 9 } }, [...sessions].sort((a, b) => new Date(b.date) - new Date(a.date)).map((s) => {
+  } }, /* @__PURE__ */ React.createElement(Check, { size: 17 }), " Workout beenden")), view === "history" && /* @__PURE__ */ React.createElement("div", { style: { padding: "22px 18px 130px" } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F.display, fontWeight: 700, fontSize: 34, letterSpacing: -0.6, marginBottom: 18 } }, "Verlauf"), React.createElement(SyncCard, { onToast: setToast }), React.createElement(BackupCard, { onToast: setToast }), sessions.length === 0 && /* @__PURE__ */ React.createElement(EmptyState, { icon: HistoryIcon, title: "Noch keine Historie", subtitle: "Beende dein erstes Workout, um es hier zu sehen." }), sessions.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 11, color: C.textFaint, marginBottom: 10 } }, "\u2190 Nach links wischen zum L\xF6schen"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 9 } }, [...sessions].sort((a, b) => new Date(b.date) - new Date(a.date)).map((s) => {
     const open = expandedSessionId === s.id;
-    return /* @__PURE__ */ React.createElement(SwipeToDelete, { key: s.id, onDelete: () => deleteSession(s.id), borderRadius: 13 }, /* @__PURE__ */ React.createElement("div", { style: { background: C.surface, border: `1px solid ${C.border}`, borderRadius: 13, overflow: "hidden" } }, /* @__PURE__ */ React.createElement("button", { onClick: () => setExpandedSessionId(open ? null : s.id), style: { width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", padding: "13px 14px", background: "none", border: "none", color: C.text, font: "inherit" } }, /* @__PURE__ */ React.createElement("div", { style: { textAlign: "left" } }, /* @__PURE__ */ React.createElement("div", { style: { fontWeight: 700, fontSize: 14, color: C.text } }, s.planName), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 11, color: C.textFaint } }, fmtDate(s.date), " \xB7 ", s.entries.length, " \xDCbungen", s.durationSeconds ? ` \xB7 ${fmtDuration(s.durationSeconds)}` : "")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8 } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: F.mono, fontSize: 13, color: C.accent } }, Math.round(sessionVolume(s)), " kg"), open ? /* @__PURE__ */ React.createElement(ChevronDown, { size: 16, color: C.textFaint }) : /* @__PURE__ */ React.createElement(ChevronRight, { size: 16, color: C.textFaint }))), /* @__PURE__ */ React.createElement("div", { style: { padding: "0 14px 12px" } }, /* @__PURE__ */ React.createElement("button", { onClick: async () => { const r = await shareSessionText(s); if (r === "shared") setToast("Geteilt"); else if (r === "copied") setToast("Text kopiert"); else if (r === "fail") setToast("Teilen nicht m\u00f6glich"); }, style: { width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "9px 12px", borderRadius: 10, background: C.surfaceAlt, border: `1px solid ${C.border}`, color: C.text, font: "inherit", fontSize: 13, fontWeight: 600, cursor: "pointer" } }, /* @__PURE__ */ React.createElement(ShareIcon, { size: 15 }), " Teilen")), open && /* @__PURE__ */ React.createElement("div", { style: { padding: "0 14px 14px", display: "flex", flexDirection: "column", gap: 10 } }, s.entries.map((e) => /* @__PURE__ */ React.createElement("div", { key: e.exerciseId, style: { borderTop: `1px solid ${C.border}`, paddingTop: 10, display: "flex", gap: 10 } }, /* @__PURE__ */ React.createElement(GroupBar, { group: e.group }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12.5, fontWeight: 600, marginBottom: 6 } }, e.name), e.sets.filter((st) => st.done).length === 0 ? /* @__PURE__ */ React.createElement("div", { style: { fontSize: 11.5, color: C.textFaint } }, "Keine S\xE4tze abgeschlossen") : /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 6 } }, e.sets.filter((st) => st.done).map((st, i) => /* @__PURE__ */ React.createElement("span", { key: i, style: {
+    return /* @__PURE__ */ React.createElement(SwipeToDelete, { key: s.id, onDelete: () => deleteSession(s.id), borderRadius: 22 }, /* @__PURE__ */ React.createElement("div", { style: { background: C.surface, border: `1px solid ${C.border}`, borderRadius: 22, overflow: "hidden" } }, /* @__PURE__ */ React.createElement("button", { onClick: () => setExpandedSessionId(open ? null : s.id), style: { width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", padding: "13px 14px", background: "none", border: "none", color: C.text, font: "inherit" } }, /* @__PURE__ */ React.createElement("div", { style: { textAlign: "left" } }, /* @__PURE__ */ React.createElement("div", { style: { fontWeight: 700, fontSize: 14, color: C.text } }, s.planName), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 11, color: C.textFaint } }, fmtDate(s.date), " \xB7 ", s.entries.length, " \xDCbungen", s.durationSeconds ? ` \xB7 ${fmtDuration(s.durationSeconds)}` : "")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8 } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: F.mono, fontSize: 13, color: C.accent } }, Math.round(sessionVolume(s)), " kg"), open ? /* @__PURE__ */ React.createElement(ChevronDown, { size: 16, color: C.textFaint }) : /* @__PURE__ */ React.createElement(ChevronRight, { size: 16, color: C.textFaint }))), /* @__PURE__ */ React.createElement("div", { style: { padding: "0 14px 12px" } }, /* @__PURE__ */ React.createElement("button", { onClick: async () => { const r = await shareSessionText(s); if (r === "shared") setToast("Geteilt"); else if (r === "copied") setToast("Text kopiert"); else if (r === "fail") setToast("Teilen nicht m\u00f6glich"); }, style: { width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "9px 12px", borderRadius: 999, background: C.surfaceAlt, border: `1px solid ${C.border}`, color: C.text, font: "inherit", fontSize: 13, fontWeight: 600, cursor: "pointer" } }, /* @__PURE__ */ React.createElement(ShareIcon, { size: 15 }), " Teilen")), open && /* @__PURE__ */ React.createElement("div", { style: { padding: "0 14px 14px", display: "flex", flexDirection: "column", gap: 10 } }, s.entries.map((e) => /* @__PURE__ */ React.createElement("div", { key: e.exerciseId, style: { borderTop: `1px solid ${C.border}`, paddingTop: 10, display: "flex", gap: 10 } }, /* @__PURE__ */ React.createElement(GroupBar, { group: e.group }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12.5, fontWeight: 600, marginBottom: 6 } }, e.name), e.sets.filter((st) => st.done).length === 0 ? /* @__PURE__ */ React.createElement("div", { style: { fontSize: 11.5, color: C.textFaint } }, "Keine S\xE4tze abgeschlossen") : /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 6 } }, e.sets.filter((st) => st.done).map((st, i) => /* @__PURE__ */ React.createElement("span", { key: i, style: {
       fontFamily: F.mono,
       fontSize: 11.5,
       color: C.text,
@@ -1571,56 +1584,26 @@ function App() {
       borderRadius: 999,
       padding: "3px 9px"
     } }, st.weight || 0, "kg \xD7 ", st.reps || 0)))))))));
-  }))), toast && /* @__PURE__ */ React.createElement("div", { className: "il-toast", style: {
+  }))), toast && /* @__PURE__ */ React.createElement("div", { className: "il-toast il-glass", style: {
     position: "absolute",
-    bottom: showNav ? 76 : 20,
+    bottom: showNav ? 98 : 20,
     left: "50%",
     transform: "translateX(-50%)",
-    background: C.surfaceHi,
-    border: `1px solid ${C.accentBorder}`,
     color: C.text,
-    fontSize: 12.5,
+    fontSize: 14,
     fontWeight: 600,
     padding: "9px 16px",
     borderRadius: 999,
     whiteSpace: "nowrap",
     zIndex: 20
-  } }, toast), showNav && /* @__PURE__ */ React.createElement("div", { className: "il-nav", style: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    background: C.surface,
-    borderTop: `1px solid ${C.border}`,
-    display: "flex",
-    padding: "10px 6px 12px"
-  } }, [
+  } }, toast), showNav && /* @__PURE__ */ React.createElement("div", { className: "il-nav il-glass", style: { } }, [
     { id: "home", label: "Home", icon: Home },
     { id: "plans", label: "Pl\xE4ne", icon: ClipboardList },
     { id: "history", label: "Verlauf", icon: HistoryIcon }
   ].map((tab) => {
     const active = view === tab.id;
     const Icon = tab.icon;
-    return /* @__PURE__ */ React.createElement("button", { key: tab.id, onClick: () => setView(tab.id), style: {
-      flex: 1,
-      background: "none",
-      border: "none",
-      display: "flex",
-      flexDirection: "column",
-      alignItems: "center",
-      gap: 4,
-      color: active ? C.accent : C.textFaint,
-      position: "relative",
-      paddingTop: 6
-    } }, active && /* @__PURE__ */ React.createElement("div", { key: tab.id + "-dot", style: {
-      position: "absolute",
-      top: 0,
-      width: 4,
-      height: 4,
-      borderRadius: "50%",
-      background: C.accent,
-      animation: "ilDot .2s ease-out"
-    } }), /* @__PURE__ */ React.createElement(Icon, { size: 19, strokeWidth: active ? 2.4 : 2 }), /* @__PURE__ */ React.createElement("span", { style: { fontSize: 10, fontWeight: active ? 700 : 500 } }, tab.label));
+    return React.createElement("button", { key: tab.id, onClick: () => setView(tab.id), className: "il-tab" + (active ? " il-on" : ""), "aria-current": active ? "page" : void 0 }, React.createElement(Icon, { size: 23, strokeWidth: active ? 2.4 : 2 }), React.createElement("span", null, tab.label));
   })));
 }
 
