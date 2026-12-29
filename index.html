@@ -1060,6 +1060,33 @@ function App() {
             console.error("Plan-Umstellung 10.12. fehlgeschlagen", err);
           }
         }
+        // 29.12.2026: Reihenfolge der Uebungen in Plan A und B (Wunsch Steffen), ueberall 2 Saetze, Deadlift 3. Es wird nur sortiert, nichts hinzugefuegt oder entfernt. Trainingsverlauf bleibt. Sicherung wird angelegt.
+        const PLAN5_KEY = "migration-2026-12-29-reihenfolge";
+        let done5 = null;
+        try { done5 = await window.storage.get(PLAN5_KEY, false); } catch (e) { done5 = null; }
+        if (!done5) {
+          try {
+            const norm5 = (n) => String(n || "").toLowerCase().replace(/\s+/g, " ").trim();
+            const order5 = {
+              A: ["Bulgarian Split Squats", "Chestpress", "Deadstop Row", "Leg Extension Kettlebell", "Landmine Press", "Jefferson Curls", "Curls", "Lateral Raises"].map(norm5),
+              B: ["Deadlift", "Butterfly", "Nordic Hamstring Curls", "Pull Ups", "Chin Ups", "Tibialis Raises", "Hammer Curls", "Calve Raises"].map(norm5)
+            };
+            const next5 = loadedPlans.map((pl) => {
+              const m = /(?:^|\s)([AB])$/i.exec((pl.name || "").trim());
+              if (!m) return pl;
+              const order = order5[m[1].toUpperCase()];
+              const pos = (x) => { const i = order.indexOf(norm5(x.name)); return i < 0 ? order.length : i; };
+              const sorted = (pl.exercises || []).map((x, i) => [x, i]).sort((a, b) => pos(a[0]) - pos(b[0]) || a[1] - b[1]);
+              return { ...pl, exercises: sorted.map(([x]) => ({ ...x, targetSets: norm5(x.name) === "deadlift" ? 3 : 2 })) };
+            });
+            await window.storage.set("workout-plans-backup-2026-12-29", JSON.stringify(loadedPlans), false);
+            await window.storage.set(PLANS_KEY, JSON.stringify(next5), false);
+            await window.storage.set(PLAN5_KEY, new Date().toISOString(), false);
+            loadedPlans = next5;
+          } catch (err) {
+            console.error("Plan-Umstellung 29.12. fehlgeschlagen", err);
+          }
+        }
         setPlans(loadedPlans);
       } catch (e) {
         setPlans([]);
@@ -1389,7 +1416,7 @@ function App() {
       value: editingPlan.name,
       placeholder: "Name des Plans (z.B. Push Day)",
       onChange: (e) => setEditingPlan((p) => ({ ...p, name: e.target.value })),
-      style: { width: "100%", background: C.surfaceAlt, border: `1px solid ${C.border}`, borderRadius: 10, padding: "12px 14px", color: C.text, fontSize: 14.5, fontFamily: F.body, marginBottom: 18, outline: "none" }
+      style: { width: "100%", boxSizing: "border-box", background: C.surfaceAlt, border: `1px solid ${C.border}`, borderRadius: 10, padding: "12px 14px", color: C.text, fontSize: 14.5, fontFamily: F.body, marginBottom: 18, outline: "none" }
     }
   ), editingPlan.exercises.length > 0 && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12.5, fontWeight: 700, color: C.textSoft, textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 8 } }, "Ausgew\xE4hlt (", editingPlan.exercises.length, ")"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 8, marginBottom: 20 } }, editingPlan.exercises.map((ex) => /* @__PURE__ */ React.createElement("div", { key: ex.exerciseId, style: { background: C.accentDim, border: `1px solid ${C.accentBorder}`, borderRadius: 12, padding: "10px 12px 10px 0", display: "flex", alignItems: "stretch", gap: 10, overflow: "hidden" } }, /* @__PURE__ */ React.createElement(GroupBar, { group: ex.group }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 10 } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 13.5, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, ex.name), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 10.5, color: GROUP_COLOR[ex.group] } }, ex.group)), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 5 } }, /* @__PURE__ */ React.createElement(
     "input",
